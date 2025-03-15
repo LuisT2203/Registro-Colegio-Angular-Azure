@@ -8,9 +8,9 @@ import { Observable, tap } from 'rxjs';
 })
 export class AuthService {
 
-  private LOGIN_URL = 'https://registro-colegio.onrender.com/api/usuario/login';
+  private LOGIN_URL = 'https://registro-colegio.azurewebsites.net/api/usuario/login';
  private tokenKey = 'authToken';
-  private REFRESH_URL = 'https://registro-colegio.onrender.com/api/usuario/refresh';
+  private REFRESH_URL = 'https://registro-colegio.azurewebsites.net/api/usuario/refresh';
   private refreshtokenKey = 'refreshToken';
 
 

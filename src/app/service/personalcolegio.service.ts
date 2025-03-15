@@ -8,7 +8,7 @@ import { MensajeResponse } from '../model/MensajeResponse';
   providedIn: 'root'
 })
 export class PersonalcolegioService {
-  private baseURL = "https://registro-colegio.onrender.com/ControladorPC";
+  private baseURL = "https://registro-colegio.azurewebsites.net/ControladorPC";
 
   //private baseURL = "http://localhost:8080/ControladorPC";
 

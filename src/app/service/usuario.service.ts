@@ -11,7 +11,7 @@ import { MensajeResponse } from '../model/MensajeResponse';
 })
 export class UsuarioService {
 
-  private baseUrl = 'https://registro-colegio.onrender.com/api/usuario';
+  private baseUrl = 'https://registro-colegio.azurewebsites.net/api/usuario';
   //private baseUrl = 'http://localhost:8080/api/usuario';
 
   constructor(private http: HttpClient) { }

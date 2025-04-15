@@ -2,12 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Ippff } from '../model/iPPFF';
 import { MensajeResponse } from '../model/MensajeResponse';
+import {environment} from './../../environments/environment'
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class PpffService {
-  private baseURL = "https://registro-colegio.azurewebsites.net/ControladorPPFF";
+  private baseURL = `${environment.API_URL}/ControladorPPFF`;
 
 //  private baseURL = "http://localhost:8080/ControladorPPFF";
 

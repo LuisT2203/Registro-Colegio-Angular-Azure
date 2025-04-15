@@ -178,7 +178,7 @@ constructor(private service:IngresopersonaexternaService, private servicePE: Per
 
 getPersonas(){
   this.servicePE.getPES().subscribe(
-    (data:any)=>this.personas=data.object
+    (data:any)=>this.personas=data?.object || []
   );
 }
 descargarPdf(id_personaE: number) {

@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Iencargo } from '../model/iencargo';
 import { MensajeResponse } from '../model/MensajeResponse';
+import {environment} from './../../environments/environment'
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,7 @@ export class EncargoService {
 
  // private baseURL = "http://localhost:8080/ControladorEncargo";
 
- private baseURL = "https://registro-colegio.azurewebsites.net/ControladorEncargo";
+ private baseURL = `${environment.API_URL}/ControladorEncargo`;
 
   constructor(private http: HttpClient) { }
 

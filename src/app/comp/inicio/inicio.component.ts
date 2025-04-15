@@ -5,6 +5,7 @@ import { IngresoppffService } from '../../service/ingresoppff.service';
 import { EncargoService } from '../../service/encargo.service';
 import { CommonModule, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { SalidasService } from '../../service/salidas.service';
 
 @Component({
   selector: 'app-inicio',
@@ -16,23 +17,26 @@ import { FormsModule } from '@angular/forms';
 export class InicioComponent implements OnInit {
 
   constructor(private service:IngresopersonalService,private servicePE:IngresopersonaexternaService,
-    private servicePF:IngresoppffService, private serviceEn: EncargoService
+    private servicePF:IngresoppffService, private serviceEn: EncargoService, private serviceSA: SalidasService
    ){}
   ngOnInit(): void {
     this.cargarIngresos();
     this.cargarIngresosPE();
     this.cargarIngresosPadres();
     this.cargarEncargos();
+    this.cargarSalidas();
   }
 
   fechaBusqueda: string = '';
   idPersonal: number | null = null;
   idPersonaE: number | null = null;
   idPadre: number | null = null;
+  nombre_alu: string ='';
   encargoNom: string ='';
   ingresos1: any[] = [];
   ingresos2: any[] = [];
   ingresos3: any[] = [];
+  salidas: any[]= [];
   encargos1:any[]=[];
 
   cargarIngresos(): void {
@@ -113,6 +117,26 @@ cargarEncargos(): void{
         console.error('Error al cargar los encargos:', error);
       }
     );
+}
+cargarSalidas(): void {
+  if (!this.fechaBusqueda && !this.nombre_alu) {
+      // Obtener la fecha actual local en formato 'YYYY-MM-DD'
+      const fechaLocal = new Date();
+      const year = fechaLocal.getFullYear();
+      const month = String(fechaLocal.getMonth() + 1).padStart(2, '0'); // Los meses en JavaScript van de 0 a 11
+      const day = String(fechaLocal.getDate()).padStart(2, '0');
+      this.fechaBusqueda = `${year}-${month}-${day}`;
+  }
+
+  this.serviceSA.listarSalidas(this.fechaBusqueda, this.nombre_alu || undefined)
+      .subscribe(
+          (data: any) => {
+              this.salidas = data?.object || [];
+          },
+          (error: Error) => {
+              console.error('Error al cargar las salidas', error);
+          }
+      );
 }
 
 }

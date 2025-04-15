@@ -177,7 +177,7 @@ export class IngresoPersonalComponent implements OnInit {
 
 getPersonales(){
   this.servicePC.getPCS().subscribe(
-    (data:any)=>this.personales=data.object
+    (data:any)=>this.personales=data?.object || []
   );
 }
 descargarPdf(id_personal: number) {

@@ -175,7 +175,7 @@ export class IngresoPpffComponent implements OnInit {
 
 getPadres(){
   this.servicePF.getPPFFS().subscribe(
-    (data:any)=>this.padres=data.object
+    (data:any)=>this.padres=data?.object || []
   );
 }
 descargarPdf(id_ppff: number) {

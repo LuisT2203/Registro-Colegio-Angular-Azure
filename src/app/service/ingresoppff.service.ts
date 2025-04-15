@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Iingresoppff } from '../model/iIngresoPPFF';
 import { MensajeResponse } from '../model/MensajeResponse';
+import {environment} from './../../environments/environment'
 
 @Injectable({
   providedIn: 'root'
 })
 export class IngresoppffService {
 
-  private baseURL = "https://registro-colegio.azurewebsites.net/ControladorPPFF";
+  private baseURL = `${environment.API_URL}/ControladorPPFF`;
 
 // private baseURL = "http://localhost:8080/ControladorPPFF";
 

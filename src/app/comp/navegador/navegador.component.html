@@ -105,7 +105,16 @@
         <li><a class="link_name">Encargos</a></li>
       </ul>
     </li>
-    <li>
+    <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
+      <a [routerLink]="['/Salidas']">
+        <i class='bx bx-exit bx-flip-horizontal' ></i>
+        <span class="link_name">Salidas</span>
+      </a>
+      <ul class="sub-menu blank">
+        <li><a class="link_name">Salidas</a></li>
+      </ul>
+    </li>
+  <li>
 
     <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
       <a [routerLink]="['/registro']">
@@ -117,7 +126,7 @@
       </ul>
     </li>
     <li>
-  
+
 </li>
 </ul>
 </div>

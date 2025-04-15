@@ -2,13 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Ipersonaexterna } from '../model/iPersonaExterna';
 import { MensajeResponse } from '../model/MensajeResponse';
+import {environment} from './../../environments/environment'
 
 @Injectable({
   providedIn: 'root'
 })
 export class PersonaexternaService {
 
- private baseURL = "https://registro-colegio.azurewebsites.net/ControladorPE";
+ private baseURL = `${environment.API_URL}/ControladorPE`;
 
   // private baseURL = "http://localhost:8080/ControladorPE";
 

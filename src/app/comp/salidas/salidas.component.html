@@ -1,0 +1,200 @@
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+
+    <style>
+        body {
+            background-color: #f8f9fa; /* Agrega un color de fondo a la página */
+        }
+
+        .container {
+            margin-top: 50px; /* Ajusta el margen superior para centrar la tabla */
+        }
+    </style>
+
+<div class="container mt-4">
+  <div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header custom-header">
+          <h5 class="modal-title fs-4 fw-bold" id="personalModalLabel">{{insUpd ? 'Nueva Salida' : 'Editar Salida'}}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form #PersonalForm="ngForm" (ngSubmit)="agregarSA(); PersonalForm.reset()">
+            <div class="form-group">
+              <input [(ngModel)]="salida.id_salida" name="id_salida" type="hidden" class="form-control" />
+            </div>
+            <div class="row justify-content-start">
+              <div class="col-md-3">
+                <label>Fecha</label>
+                <input [(ngModel)]="salida.fecha" name="fecha" type="date" class="form-control" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <label>Nombre Alumna</label>
+                <input [(ngModel)]="salida.nombre_alu" name="nombre_alu" type="text" class="form-control" />
+              </div>
+              <div class="col-md-2">
+                <label>Año</label>
+                <select [(ngModel)]="salida.anio_alu" name="anio_alu" class="form-control">
+                  <optgroup label="Seleccione">
+                    <option value="1ro A ">1ro A</option>
+                    <option value="1ro B ">1ro B</option>
+                    <option value="2do A ">2do A</option>
+                    <option value="2do B ">2do B</option>
+                    <option value="3ro A ">3ro A</option>
+                    <option value="3ro B ">3ro B</option>
+                    <option value="4to A ">4to A</option>
+                    <option value="4to B ">4to B</option>
+                    <option value="5to A ">5to A</option>
+                    <option value="5to B ">5to B</option>
+                    <option value="6to A ">6to A</option>
+                    <option value="6to B ">6to B</option>
+                  </optgroup>
+                </select>
+              </div>
+
+              <div class="col-md-2">
+                <label>Nivel</label>
+                <select [(ngModel)]="salida.nivel" name="nivel" class="form-control">
+                  <option value="Primaria">Primaria</option>
+                  <option value="Secundaria">Secundaria</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Motivo</label>
+              <input [(ngModel)]="salida.motivo" name="motivo" type="text" class="form-control" />
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <label>Persona Que Recoje</label>
+                <input [(ngModel)]="salida.personaquerecoje" name="personaquerecoje" type="text" class="form-control" />
+              </div>
+              <div class="col-md-2">
+                <label>DNI</label>
+                <input [(ngModel)]="salida.dni" name="dni" type="text" class="form-control" />
+              </div>
+              <div class="col-md-2">
+                <label>Telefono</label>
+                <input [(ngModel)]="salida.telefono" name="telefono" type="text" class="form-control" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4">
+                <label>Hora de salida</label>
+                <input [(ngModel)]="salida.hora_salida" name="hora_salida" type="time" class="form-control" />
+              </div>
+              <div class="col-md-4">
+                <label>Hora de retorno</label>
+                <input [(ngModel)]="salida.hora_retorno" name="hora_retorno" type="time" class="form-control" />
+              </div>
+            </div>
+            <br>
+
+            <button type="submit" class="btn btn-success">{{textoBoton}}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="text-center mb-4">Lista de Salidas</h2>
+  <div class="buscar">
+    <div class="container1" style=" margin-left: auto; margin-right: 20px;">
+      <div class="row justify-content-start">
+        <div class="col-md-6-start">
+          <form (ngSubmit)="buscarPorNombreE()">
+            <div class="form-group">
+              <label for="idPersonaE">Buscar por nombre</label>
+              <input type="text" class="form-control" [(ngModel)]="nombre_alu" id="nombre_alu" name="nombre_alu"
+                required />
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="container2" style=" margin-right: auto;">
+      <div class="row justify-content-start">
+        <div class="col-md-6-start">
+          <form (ngSubmit)="buscarPorFecha()">
+            <div class="form-group">
+              <label for="fechaBusqueda">Ingrese la fecha</label>
+              <input type="date" class="form-control" [(ngModel)]="fechaBusqueda" id="fechaBusqueda" name="fechaBusqueda"
+                required />
+            </div>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="table-responsive">
+  <div class="table-title">
+    <div class="row">
+      <div class="col-sm-6 p-0 flex justify-content-lg-start justify-content-center">
+        <h2 class="ml-lg-1">Módulo de Salidas</h2>
+      </div>
+      <div class="col-sm-6 p-0 flex justify-content-lg-end justify-content-end">
+        <a (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#personalModal" type="button"
+        name="btn_nuevo" id="btn_nuevo" class="btn btn-success" >
+        <i class="bi bi-person-fill-add"></i>
+          <span>Agregar Nueva Salida</span>
+        </a>
+
+      </div>
+    </div>
+  </div>
+
+  <table class="table table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Numero</th>
+        <th>Fecha</th>
+        <th>Nombre Alumna</th>
+        <th>Año</th>
+        <th>Nivel</th>
+        <th>Motivo</th>
+        <th>Persona que recoje</th>
+        <th>DNI</th>
+        <th>Telefono</th>
+        <th>Hora Salida</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of salidas1; track s.id_salida){
+      <tr>
+        <td>{{s.numeroRegistro}}</td>
+        <td><label class="badge badge-primary-soft"><i class="bi bi-calendar-fill"></i>{{s.fecha}}</label></td>
+        <td>{{s.nombre_alu}}</td>
+        <td>{{s.anio_alu}}</td>
+        <td>{{s.nivel}}</td>
+        <td>{{s.motivo}}</td>
+        <td>{{s.personaquerecoje}}</td>
+        <td>{{s.dni}}</td>
+        <td>{{s.telefono}}</td>
+        <td>{{s.hora_salida}}</td>
+        <td>
+          <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#personalModal"
+                  (click)="editar(s)">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-danger" (click)="eliminar(s)">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+crossorigin="anonymous"></script>
+

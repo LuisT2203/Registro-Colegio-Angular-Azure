@@ -12,6 +12,7 @@ import { authGuard } from './auth.guard';
 import { authenticatedGuard } from './authenticated.guard';
 import { EncargoComponent } from './comp/encargo/encargo.component';
 import { authUserGuard } from './auth-user.guard';
+import { SalidasComponent } from './comp/salidas/salidas.component';
 
 
 export const routes: Routes = [
@@ -26,5 +27,6 @@ export const routes: Routes = [
   { path: 'IngresoPE', component: IngresoPersonaexternaComponent, canActivate: [authGuard] },
   { path: 'inicio', component: InicioComponent, canActivate: [authUserGuard] },
   { path: 'Encargo', component: EncargoComponent, canActivate: [authUserGuard]},
+  { path: 'Salidas', component: SalidasComponent, canActivate: [authGuard]},
   { path: '**', redirectTo: '/login' }  // Redirige a login para rutas no encontradas
 ];

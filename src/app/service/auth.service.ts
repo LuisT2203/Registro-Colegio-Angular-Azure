@@ -2,15 +2,16 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import {  Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import {environment} from './../../environments/environment'
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private LOGIN_URL = 'https://registro-colegio.azurewebsites.net/api/usuario/login';
+  private LOGIN_URL =  `${environment.API_URL}/api/usuario/login`;
  private tokenKey = 'authToken';
-  private REFRESH_URL = 'https://registro-colegio.azurewebsites.net/api/usuario/refresh';
+  private REFRESH_URL = `${environment.API_URL}/api/usuario/refresh`;
   private refreshtokenKey = 'refreshToken';
 
 

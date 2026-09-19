@@ -1,6 +1,6 @@
-export interface Iencargo{
+export interface Iencargo {
   id_enc: number,
   fecha_enc: string,
-  encargoNom : string,
-  numeroRegistro:number
+  encargo: string,
+  numero_registro: number
 }

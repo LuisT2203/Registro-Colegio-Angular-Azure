@@ -1,97 +1,81 @@
-
-<div class="container mt-4">
-  <div class="row">
-    <h3>Estadisticas de Ingresos</h3>
-    <!-- Earnings (Monthly) Card Example -->
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-primary shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                          Total de Ingresos de Personal Hoy</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800"> {{ ingresos1.length }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Earnings (Annual) Card Example -->
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-success shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                          Total de Ingresos de Padres Hoy</div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ ingresos3.length }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Tasks Card Example -->
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-info shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                      <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
-                        Total de Ingresos de Personas Externas Hoy</div>
-                      <div class="h5 mb-0 font-weight-bold text-gray-800">{{ ingresos2.length }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Pending Requests Card Example -->
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-warning shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                      <div class="text-xs font-weight-bold text-morado text-uppercase mb-1"> TOTAL SALIDAS
-                      </div>
-                              <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">{{salidas.length}}</div>
-                    <div class="col-auto">
-                        <i class="fas fa-comments fa-2x text-gray-300"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Bienvenido al Portal</h2>
+      <p class="page-sub">Resumen de actividad del dia</p>
     </div>
   </div>
-  <h3>Encargos de Hoy</h3>
-  <!-- Recorre cada encargo de la lista -->
-@for (e of encargos1; track e.id_enc){
-  <div class="col-xl-3 col-md-6 mb-4">
-    <!-- Basic Card Example -->
-    <div class="card shadow mb-4">
-      <div class="card-header py-3">
-        <!-- En el header de la tarjeta, muestra el número de registro y la fecha -->
-        <h6 class="m-0 font-weight-bold text-morado">
-          {{e.numeroRegistro}} - {{e.fecha_enc | date:'dd/MM/yyyy'}}
-        </h6>
+
+  <div class="stats-grid">
+    <div class="stat-card stat-primary">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">badge</span>
       </div>
-      <div class="card-body">
-        <!-- En el cuerpo de la tarjeta, muestra el nombre del encargo -->
-        {{e.encargoNom}}
+      <div class="stat-content">
+        <span class="stat-label">Ingresos Hoy</span>
+        <span class="stat-value">{{ ingresos1.length }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">exit_to_app</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Salidas Hoy</span>
+        <span class="stat-value">{{ salidas.length }}</span>
       </div>
     </div>
   </div>
-}
+
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Encargos del Dia</h3>
+      <span class="section-badge">{{ encargos1.length }} registros</span>
+    </div>
+
+    @if (encargos1.length === 0) {
+      <div class="empty-state">
+        <span class="material-symbols-outlined">inventory_2</span>
+        <p>No hay encargos registrados hoy</p>
+      </div>
+    } @else {
+      <div class="encargos-grid">
+        @for (e of encargos1; track e.id_enc) {
+        <div class="encargo-card">
+          <div class="encargo-header">
+            <span class="encargo-num">#{{ e.numero_registro }}</span>
+            <span class="encargo-date">
+              <span class="material-symbols-outlined">calendar_today</span>
+              {{ e.fecha_enc | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+          <div class="encargo-body">
+            <p class="encargo-text">{{ e.encargo }}</p>
+          </div>
+        </div>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Resumen del Dia</h3>
+    </div>
+    <div class="summary-cards">
+      <div class="summary-card">
+        <span class="summary-label">Total Ingresos Hoy</span>
+        <span class="summary-value">{{ ingresos1.length }}</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Salidas Registradas</span>
+        <span class="summary-value">{{ salidas.length }}</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Encargos Pendientes</span>
+        <span class="summary-value">{{ encargos1.length }}</span>
+      </div>
+    </div>
+  </div>
 </div>
-
-

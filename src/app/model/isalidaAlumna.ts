@@ -1,8 +1,15 @@
-export interface ISalidaAlumnas{
+import { iAlumna } from "./iAlumna";
+
+export interface IPadreRelacionado {
+  id_padre: number,
+  nombre: string,
+  apellido: string,
+  dni: string,
+  parentesco: string
+}
+
+export interface ISalidaAlumnas {
   id_salida: number,
-  nombre_alu: string,
-  anio_alu: string,
-  nivel: string,
   motivo: string,
   personaquerecoje: string,
   dni: string,
@@ -10,6 +17,9 @@ export interface ISalidaAlumnas{
   fecha: Date,
   hora_salida: string,
   hora_retorno: string,
-  numeroRegistro: number
-
+  numeroRegistro: number,
+  alumna: iAlumna,
+  id_padre?: number,
+  id_alumna?: number,
+  parentesco?: string
 }

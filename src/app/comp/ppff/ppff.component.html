@@ -1,118 +1,233 @@
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-
-    <style>
-        body {
-            background-color: #f8f9fa; /* Agrega un color de fondo a la página */
-        }
-
-        .container {
-            margin-top: 50px; /* Ajusta el margen superior para centrar la tabla */
-        }
-    </style>
-
-<div class="container mt-4">
-  <div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fs-4 fw-bold" id="personalModalLabel">{{insUpd ? 'Nuevo PPFF' : 'Editar PPFF'}}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{insUpd ? 'Nuevo Padre' : 'Editar Padre'}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6">
+            <form #PadreForm="ngForm">
+              <input [(ngModel)]="padre.id_persona" name="id_persona" type="hidden" />
+              <div class="mb-3">
+                <label>Nombre</label>
+                <input [(ngModel)]="padre.nombre" name="nombre" type="text" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label>Apellido</label>
+                <input [(ngModel)]="padre.apellido" name="apellido" type="text" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label>DNI</label>
+                <input [(ngModel)]="padre.dni" name="dni" type="text" class="form-control" />
+              </div>
+            </form>
+          </div>
+          <div class="col-md-6">
+            @if (!insUpd && relaciones.length > 0) {
+            <h6>Alumnas asignadas</h6>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Alumna</th>
+                    <th>Parentesco</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of relaciones; track r.id_alumna) {
+                  <tr>
+                    <td>{{r.alumna?.nombre}} {{r.alumna?.apellido}}</td>
+                    <td>{{r.parentesco}}</td>
+                    <td><button class="btn btn-sm btn-outline-danger" (click)="removerAlumna(r)">X</button></td>
+                  </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            }
+            @if (!insUpd) {
+            <div class="mt-2">
+              <h6>Asignar Alumna</h6>
+              <div class="row">
+                <div class="col">
+                  <select class="form-select" [(ngModel)]="nuevaRelacion.id_alumna">
+                    <option value="" disabled selected>Selecciona alumna</option>
+                    @for (a of alumnos; track a.id_persona) {
+                    <option [value]="a.id_persona">{{a.nombre}} {{a.apellido}} - {{a.grado}} {{a.seccion}}</option>
+                    }
+                  </select>
+                </div>
+                <div class="col">
+                  <select class="form-select" [(ngModel)]="nuevaRelacion.parentesco">
+                    <option value="" disabled selected>Parentesco</option>
+                    @for (p of parentescoOptions; track p) {
+                    <option [value]="p">{{p}}</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-auto">
+                  <button class="btn btn-primary" (click)="nuevaRelacion.id_padre = padre.id_persona; asignarAlumna()">Asignar</button>
+                </div>
+              </div>
+            </div>
+            }
+            @if (insUpd) {
+            <h6>Vincular Alumna (opcional)</h6>
+            <div class="row">
+              <div class="col">
+                <select class="form-select" [(ngModel)]="alumnaSeleccionadaId">
+                  <option [ngValue]="null" disabled selected>Selecciona alumna</option>
+                  @for (a of alumnos; track a.id_persona) {
+                  <option [ngValue]="a.id_persona">{{a.nombre}} {{a.apellido}} - {{a.grado}} {{a.seccion}}</option>
+                  }
+                </select>
+              </div>
+              <div class="col">
+                <select class="form-select" [(ngModel)]="parentescoSeleccionado">
+                  <option value="" disabled selected>Parentesco</option>
+                  @for (p of parentescoOptions; track p) {
+                  <option [value]="p">{{p}}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <small class="text-muted">Al guardar se creara el padre y se vinculara la alumna automaticamente.</small>
+            }
+          </div>
         </div>
-        <div class="modal-body">
-          <form #PersonalForm="ngForm" (ngSubmit)="agregar(); PersonalForm.reset()">
-            <div class="form-group">
-              <input [(ngModel)]="ppff.id_ppff" name="id_ppff" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Nombre Padre de Familia</label>
-              <input [(ngModel)]="ppff.nombre_ppff" name="nombre_ppff" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Apellido Padre de Familia</label>
-              <input [(ngModel)]="ppff.apellido_ppff" name="apellido_ppff" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>DNI</label>
-              <input [(ngModel)]="ppff.dni" name="dni" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Nombre Alumna</label>
-              <input [(ngModel)]="ppff.nombre_alu" name="nombre_alu" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Apellido Alumna</label>
-              <input [(ngModel)]="ppff.apellido_alu" name="apellido_alu" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Año Alumna</label>
-              <input [(ngModel)]="ppff.anio_alu" name="anio_alu" type="text" class="form-control" />
-            </div>
-            <button type="submit" class="btn btn-success">{{textoBoton}}</button>
-          </form>
+        <div class="text-end mt-3">
+          <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" data-bs-dismiss="modal" (click)="agregar()">{{ textoBoton }}</button>
         </div>
       </div>
     </div>
-  </div>
-
-  <h2 class="text-center mb-4">Lista de Padres de Familia</h2>
-  <div class="table-responsive">
-  <div class="table-title">
-    <div class="row">
-      <div class="col-sm-6 p-0 flex justify-content-lg-start justify-content-center">
-        <h2 class="ml-lg-1">Módulo de Padres de Familia</h2>
-      </div>
-      <div class="col-sm-6 p-0 flex justify-content-lg-end justify-content-end">
-        <a (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#personalModal" type="button"
-        name="btn_nuevo" id="btn_nuevo" class="btn btn-success" >
-        <i class="bi bi-person-fill-add"></i>
-          <span>Agregar Nuevo Padre</span>
-        </a>
-
-      </div>
-    </div>
-  </div>
-
-  <table class="table table-striped">
-    <thead class="table-dark">
-      <tr>
-        <th>Id PPFF</th>
-        <th>Nombres</th>
-        <th>Apellidos</th>
-        <th>DNI</th>
-        <th>Nombre Alumna</th>
-        <th>Apellido Alumna</th>
-        <th>Año Alumna</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (pf of ppffs; track pf.id_ppff){
-      <tr>
-        <td>{{pf.id_ppff}}</td>
-        <td>{{pf.nombre_ppff}}</td>
-        <td>{{pf.apellido_ppff}}</td>
-        <td>{{pf.dni}}</td>
-        <td>{{pf.nombre_alu}}</td>
-        <td>{{pf.apellido_alu}}</td>
-        <td>{{pf.anio_alu}}</td>
-        <td>
-          <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#personalModal"
-                  (click)="editar(pf)">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button class="btn btn-danger" (click)="eliminar(pf)">
-            <i class="bi bi-trash"></i>
-          </button>
-        </td>
-      </tr>
-    }
-    </tbody>
-  </table>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
-crossorigin="anonymous"></script>
 
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Padres de Familia</h2>
+      <p class="page-sub">Gestion de padres y apoderados</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="resetForm()">
+      <span class="material-symbols-outlined">person_add</span>
+      Nuevo Padre
+    </button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>Buscar por nombre</label>
+      <div style="display:flex;gap:8px;">
+        <input [(ngModel)]="filtroNombre" type="text" class="form-control" placeholder="Nombre del padre..." (keyup.enter)="buscar()" style="min-width:250px;" />
+        <button class="btn btn-primary" (click)="buscar()">
+          <span class="material-symbols-outlined">search</span> Buscar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (padres.length > 0) {
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="edu-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>DNI</th>
+            <th>Alumnas</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pf of padres; track pf.id_persona) {
+          <tr>
+            <td class="text-muted">#{{pf.id_persona}}</td>
+            <td class="fw-medium">{{pf.nombre}}</td>
+            <td>{{pf.apellido}}</td>
+            <td>{{pf.dni}}</td>
+            <td>
+              @for (r of getAlumnasDePadre(pf.id_persona); track r.id_alumna) {
+              <span class="alumna-badge">{{r.alumna?.nombre}} {{r.alumna?.apellido?.charAt(0)}}.</span>
+              }
+              @if (getAlumnasDePadre(pf.id_persona).length === 0) {
+              <span class="text-muted">—</span>
+              }
+            </td>
+            <td class="text-center">
+              <div class="action-btns">
+                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="editar(pf)" title="Editar">
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button class="btn-icon btn-delete" (click)="eliminar(pf)" title="Eliminar">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas > 1) {
+    <div class="pagination-bar">
+      <span class="pagination-info">{{ totalElementos }} resultados</span>
+      <div class="pagination-btns">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual === 0" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+        @for (p of paginasVisibles(); track p) {
+        <button class="btn btn-sm" [class.btn-primary]="p === paginaActual" [class.btn-outline-secondary]="p !== paginaActual" (click)="cambiarPagina(p)">{{ p + 1 }}</button>
+        }
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual >= totalPaginas - 1" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="empty-state">
+    <span class="material-symbols-outlined">people</span>
+    <p>No se encontraron padres</p>
+  </div>
+  }
+
+  <div class="mobile-cards">
+    @for (pf of padres; track pf.id_persona) {
+    <div class="mobile-card">
+      <div class="mobile-card-header">
+        <span class="mobile-card-num">#{{pf.id_persona}}</span>
+        <span class="badge-chip">{{pf.dni}}</span>
+      </div>
+      <div class="mobile-card-body">
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Nombre</span>
+          <span class="mobile-card-value">{{pf.nombre}} {{pf.apellido}}</span>
+        </div>
+        @if (getAlumnasDePadre(pf.id_persona).length > 0) {
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Alumnas</span>
+          <span class="mobile-card-value">
+            @for (r of getAlumnasDePadre(pf.id_persona); track r.id_alumna) {
+            <span class="alumna-badge">{{r.alumna?.nombre}} {{r.alumna?.apellido?.charAt(0)}}.</span>
+            }
+          </span>
+        </div>
+        }
+      </div>
+      <div class="mobile-card-actions">
+        <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="editar(pf)">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button class="btn-icon btn-delete" (click)="eliminar(pf)">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

@@ -1,6 +1,7 @@
-export interface IUsuario{
+export interface IUsuario {
   id: number,
   usuario: string,
-  tipo: string,
-  clave: string
+  clave: string,
+  estado: boolean,
+  id_rol: number
 }

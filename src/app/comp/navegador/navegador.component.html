@@ -1,150 +1,100 @@
-<link rel="stylesheet" href="/assets/static/css/style2.css">
-<link href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css' rel='stylesheet'>
-<style>
-  .navbar {
-    background-color: #1d1b31; /* Cambia el color según tu diseño */
-  }
-  .navbar .user-info {
-    color: #fff; /* Texto en blanco */
-  }
-  .user-icon {
-    margin-right: 5px;
-  }
-</style>
-<nav class="navbar navbar-expand-lg navbar-dark">
-  <div class="container-fluid">
-    <!-- Espacio en blanco a la izquierda -->
-    <div class="ms-auto">
-      <div class="user-info d-flex align-items-center">
-        <div sec:authorize="isAuthenticated()" class="profile-details">
-          <div class="profile-content">
-            <img src="/assets/static/images/p.png" alt="profileImg">
-          </div>
-          <div class="name-job">
-            <div *ngIf="authService.getUserEmail()" class="profile_name"><span class="small-text">Bienvenido<br>{{authService.getUserEmail()}}</span></div>
-          </div>
+<div class="sidebar-backdrop" [class.active]="isSidebarOpenMobile && windowWidth <= 768" (click)="closeSidebarMobile()"></div>
 
-          <form   method="POST" id="logoutForm">
-            <i (click)="logout()" class='bx bx-log-out'></i>
-          </form>
+<nav class="sidebar" [class.closed]="isSidebarClosed && windowWidth > 768" [class.mobile-open]="isSidebarOpenMobile && windowWidth <= 768">
+  <button class="mobile-close" *ngIf="isSidebarOpenMobile && windowWidth <= 768" (click)="closeSidebarMobile()">
+    <span class="material-symbols-outlined">close</span>
+  </button>
 
-        </div>
-      </div>
+  <div class="sidebar-brand">
+    <div class="brand-logo">
+      <img src="/assets/static/images/Logo.png" alt="Logo">
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Sor Rosa Larrabure</span>
+      <span class="brand-sub">EduSecure Pro</span>
     </div>
   </div>
+
+  <div class="sidebar-profile" *ngIf="authService.getUserEmail()">
+    <img src="/assets/static/images/p.png" alt="Profile">
+    <div class="profile-text">
+      <span class="profile-name">{{authService.getUserEmail()}}</span>
+      <span class="profile-role">{{authService.getUserType() === 'admin' ? 'Administrador' : 'Usuario'}}</span>
+    </div>
+  </div>
+
+  <ul class="sidebar-nav">
+    <li>
+      <a [routerLink]="['/inicio']" routerLinkActive="active" routerLinkActiveOptions="{exact:true}">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="nav-label">Inicio</span>
+      </a>
+    </li>
+
+    <li *ngIf="authService.isAuthenticated() && !(authService.getUserType() === 'user')" class="nav-group" [class.expanded]="isMenuExpanded('personas')">
+      <a href="javascript:void(0)" (click)="toggleSubMenu($event)">
+        <span class="material-symbols-outlined">groups</span>
+        <span class="nav-label">Personas</span>
+        <span class="material-symbols-outlined chevron">{{ isMenuExpanded('personas') ? 'expand_less' : 'expand_more' }}</span>
+      </a>
+      <ul class="sub-nav" id="personas">
+        <li><a [routerLink]="['/Trabajadores']" routerLinkActive="active" (click)="closeSidebarMobile()">Trabajadores</a></li>
+        <li><a [routerLink]="['/Alumnas']" routerLinkActive="active" (click)="closeSidebarMobile()">Alumnas</a></li>
+        <li><a [routerLink]="['/Padres']" routerLinkActive="active" (click)="closeSidebarMobile()">Padres</a></li>
+        <li><a [routerLink]="['/Externos']" routerLinkActive="active" (click)="closeSidebarMobile()">Externos</a></li>
+      </ul>
+    </li>
+
+    <li *ngIf="authService.isAuthenticated() && !(authService.getUserType() === 'user')" class="nav-group" [class.expanded]="isMenuExpanded('ingresos')">
+      <a href="javascript:void(0)" (click)="toggleSubMenu($event)">
+        <span class="material-symbols-outlined">login</span>
+        <span class="nav-label">Ingresos</span>
+        <span class="material-symbols-outlined chevron">{{ isMenuExpanded('ingresos') ? 'expand_less' : 'expand_more' }}</span>
+      </a>
+      <ul class="sub-nav" id="ingresos">
+        <li><a [routerLink]="['/IngresoTrabajador']" routerLinkActive="active" (click)="closeSidebarMobile()">Ingreso Trabajadores</a></li>
+        <li><a [routerLink]="['/IngresoPadre']" routerLinkActive="active" (click)="closeSidebarMobile()">Ingreso Padres</a></li>
+        <li><a [routerLink]="['/IngresoExterno']" routerLinkActive="active" (click)="closeSidebarMobile()">Ingreso Externos</a></li>
+        <li><a [routerLink]="['/Informes']" routerLinkActive="active" (click)="closeSidebarMobile()">Informes</a></li>
+      </ul>
+    </li>
+
+    <li>
+      <a [routerLink]="['/Encargo']" routerLinkActive="active">
+        <span class="material-symbols-outlined">inventory_2</span>
+        <span class="nav-label">Encargos</span>
+      </a>
+    </li>
+
+    <li *ngIf="authService.isAuthenticated() && !(authService.getUserType() === 'user')">
+      <a [routerLink]="['/Salidas']" routerLinkActive="active">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="nav-label">Salidas</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="sidebar-bottom">
+    <ul class="sidebar-nav">
+      <li *ngIf="authService.isAuthenticated() && !(authService.getUserType() === 'user')">
+        <a [routerLink]="['/registro']" routerLinkActive="active">
+          <span class="material-symbols-outlined">admin_panel_settings</span>
+          <span class="nav-label">Usuarios</span>
+        </a>
+      </li>
+      <li>
+        <a href="javascript:void(0)" (click)="logout()">
+          <span class="material-symbols-outlined">exit_to_app</span>
+          <span class="nav-label">Cerrar Sesion</span>
+        </a>
+      </li>
+    </ul>
+  </div>
 </nav>
-<div class="sidebar close" [ngClass]="{'close': isSidebarClosed}">
-  <br>
-  <div class="logo-details">
-    <img src="/assets/static/images/Logo.png" alt="profileImg">
-    <span class="logo_name">Sor Rosa Larrabure</span>
-  </div>
-  <ul class="nav-links">
-    <li>
-      <a [routerLink]="['/inicio']">
-        <i class='bx bx-grid-alt' ></i>
-        <span class="link_name">Inicio</span>
-      </a>
-      <ul class="sub-menu">
-        <li><a class="link_name" >Inicio</a></li>
-      </ul>
 
-    </li>
-    <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
-      <div class="iocn-link">
-        <a [routerLink]="['/IngresoPersonalColegio']" >
-          <i class='bx bx-collection'  ></i>
-          <span class="link_name">Personal Colegio</span>
-        </a>
-        <i class='bx bxs-chevron-down arrow' (click)="toggleSubMenu($event)" ></i>
-      </div>
-      <ul class="sub-menu">
-        <li><a class="link_name" >Personal</a></li>
-        <li><a [routerLink]="['/PersonalColegio']">Listar Personal Colegio</a></li>
-        <li><a [routerLink]="['/IngresoPersonalColegio']" >Ingreso Personal</a></li>
-
-      </ul>
-    </li>
-    <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
-      <div class="iocn-link">
-        <a [routerLink]="['/IngresoPPFF']" >
-          <i class='bx bx-book-alt' ></i>
-          <span class="link_name">Padres de Familia</span>
-        </a>
-        <i class='bx bxs-chevron-down arrow' (click)="toggleSubMenu($event)" ></i>
-      </div>
-      <ul class="sub-menu">
-        <li><a class="link_name" >Padres</a></li>
-        <li><a [routerLink]="['/PPFF']">Listado de Padres</a></li>
-        <li><a [routerLink]="['/IngresoPPFF']" >Ingreso Padres</a></li>
-
-      </ul>
-    </li>
-
-    <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
-      <div class="iocn-link">
-        <a [routerLink]="['/IngresoPE']" >
-          <i class='bx bx-plug' ></i>
-          <span class="link_name">Persona Externa</span>
-        </a>
-        <i class='bx bxs-chevron-down arrow'(click)="toggleSubMenu($event)" ></i>
-      </div>
-      <ul class="sub-menu">
-        <li><a class="link_name"  >Persona Externa</a></li>
-        <li><a [routerLink]="['/PersonaExterna']">Listado de Personas</a></li>
-        <li><a [routerLink]="['/IngresoPE']" >Ingreso Persona Externa</a></li>
-
-      </ul>
-    </li>
-    <li>
-      <a [routerLink]="['/Encargo']">
-        <i class='bx bx-message-detail' ></i>
-        <span class="link_name">Encargos</span>
-      </a>
-      <ul class="sub-menu blank">
-        <li><a class="link_name">Encargos</a></li>
-      </ul>
-    </li>
-    <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
-      <a [routerLink]="['/Salidas']">
-        <i class='bx bx-exit bx-flip-horizontal' ></i>
-        <span class="link_name">Salidas</span>
-      </a>
-      <ul class="sub-menu blank">
-        <li><a class="link_name">Salidas</a></li>
-      </ul>
-    </li>
-  <li>
-
-    <li *ngIf="authService.isAuthenticated()&& !(authService.getUserType() === 'user')">
-      <a [routerLink]="['/registro']">
-        <i class='bx bx-cog' ></i>
-        <span class="link_name">Registrar Usuario</span>
-      </a>
-      <ul class="sub-menu">
-        <li><a class="link_name" >Registrar Usuario</a></li>
-      </ul>
-    </li>
-    <li>
-
-</li>
-</ul>
-</div>
-<section class="home-section">
-  <div class="home-content">
-    <i class='bx bx-menu' (click)="toggleSidebar()"  ></i>
-    <span class="text">Desplegar Menú</span>
-  </div>
-
-  <br>
-
-
-</section>
-
-
-<script src="/assets/static/js/script.js"></script>
-
-
-
-
-
+<header class="top-bar">
+  <button class="menu-toggle" (click)="toggleSidebar()">
+    <span class="material-symbols-outlined">menu</span>
+  </button>
+  <span class="top-bar-title">EduSecure Pro</span>
+</header>

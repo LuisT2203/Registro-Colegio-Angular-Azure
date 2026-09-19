@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CommonModule, NgFor } from '@angular/common';
 import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-login',
@@ -17,23 +18,18 @@ export class LoginComponent {
   usuario: string ="";
   clave: string ="";
 
-  constructor(private http: HttpClient,private router: Router,private authService: AuthService) {}
+  constructor(private http: HttpClient,private router: Router,private authService: AuthService,private toastr: ToastrService) {}
 
   login(): void{
     this.authService.login(this.usuario, this.clave).subscribe({
-      next: (response)=> {
-        const token = response.token;
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        const tipo = payload.tipo;
-
-        if(tipo === 'admin'){
-          this.router.navigate(['/inicio'])
-        }else{
-          this.router.navigate(['/IngresoPersonalColegio'])
-        }
-
+      next: () => {
+        this.router.navigate(['/inicio'])
+        this.toastr.success("Bienvenido", 'Éxito');
       },
-      error: (err) => console.error('Login Fallido', err)
+      error: (error) => {
+        console.error('Login Fallido', error)
+        this.toastr.error(error.error, 'Error');
+      }
     })
   }
 

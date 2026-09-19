@@ -1,100 +1,144 @@
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-
-    <style>
-        body {
-            background-color: #f8f9fa; /* Agrega un color de fondo a la página */
-        }
-
-        .container {
-            margin-top: 50px; /* Ajusta el margen superior para centrar la tabla */
-        }
-    </style>
-
-<div class="container mt-4">
-  <div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fs-4 fw-bold" id="personalModalLabel">{{insUpd ? 'Nuevo Personal' : 'Editar Personal'}}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="personalModalLabel">{{insUpd ? 'Nuevo Trabajador' : 'Editar Trabajador'}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form #PersonalForm="ngForm" (ngSubmit)="agregar(); PersonalForm.reset()" class="modal-body">
+        <input [(ngModel)]="personal.id_persona" name="id_persona" type="hidden" />
+        <div class="mb-3">
+          <label>Nombre</label>
+          <input [(ngModel)]="personal.nombre" name="nombre" type="text" class="form-control" required />
         </div>
-        <div class="modal-body">
-          <form #PersonalForm="ngForm" (ngSubmit)="agregar(); PersonalForm.reset()">
-            <div class="form-group">
-              <input [(ngModel)]="personal.id_personal" name="id_personal" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Nombre Personal</label>
-              <input [(ngModel)]="personal.nombre_personal" name="nombre_personal" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Apellido Personal</label>
-              <input [(ngModel)]="personal.apellido_personal" name="apellido_personal" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Cargo Personal</label>
-              <input [(ngModel)]="personal.cargo_personal" name="cargo_personal" type="text" class="form-control" />
-            </div>
-            <button type="submit" class="btn btn-success">{{textoBoton}}</button>
-          </form>
+        <div class="mb-3">
+          <label>Apellido</label>
+          <input [(ngModel)]="personal.apellido" name="apellido" type="text" class="form-control" required />
         </div>
-      </div>
+        <div class="mb-3">
+          <label>Cargo</label>
+          <input [(ngModel)]="personal.cargo" name="cargo" type="text" class="form-control" required />
+        </div>
+        <div class="text-end">
+          <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">{{ textoBoton }}</button>
+        </div>
+      </form>
     </div>
-  </div>
-
-  <h2 class="text-center mb-4">Lista de Personal Colegio</h2>
-  <div class="table-responsive">
-  <div class="table-title">
-    <div class="row">
-      <div class="col-sm-6 p-0 flex justify-content-lg-start justify-content-center">
-        <h2 class="ml-lg-1">Módulo de Personal Colegio</h2>
-      </div>
-      <div class="col-sm-6 p-0 flex justify-content-lg-end justify-content-end">
-        <a (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#personalModal" type="button"
-        name="btn_nuevo" id="btn_nuevo" class="btn btn-success" >
-        <i class="bi bi-person-fill-add"></i>
-          <span>Agregar Nuevo Personal</span>
-        </a>
-
-      </div>
-    </div>
-  </div>
-
-  <table class="table table-striped">
-    <thead class="table-dark">
-      <tr>
-        <th>Id Personal</th>
-        <th>Nombres</th>
-        <th>Apellidos</th>
-        <th>Cargo</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (pc of personales; track pc.id_personal){
-      <tr>
-        <td>{{pc.id_personal}}</td>
-        <td>{{pc.nombre_personal}}</td>
-        <td>{{pc.apellido_personal}}</td>
-        <td>{{pc.cargo_personal}}</td>
-        <td>
-          <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#personalModal"
-                  (click)="editar(pc)">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button class="btn btn-danger" (click)="eliminar(pc)">
-            <i class="bi bi-trash"></i>
-          </button>
-        </td>
-      </tr>
-    }
-    </tbody>
-  </table>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
-crossorigin="anonymous"></script>
 
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Trabajadores</h2>
+      <p class="page-sub">Gestion de trabajadores registrados</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="resetForm()">
+      <span class="material-symbols-outlined">person_add</span>
+      Nuevo Trabajador
+    </button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>Cargo</label>
+      <input [(ngModel)]="filtroCargo" type="text" class="form-control" placeholder="Buscar por cargo..." (keyup.enter)="buscar()" />
+    </div>
+    <div class="filter-group">
+      <label>Nombre</label>
+      <input [(ngModel)]="filtroNombre" type="text" class="form-control" placeholder="Buscar por nombre..." (keyup.enter)="buscar()" />
+    </div>
+    <button class="btn btn-primary" (click)="buscar()">
+      <span class="material-symbols-outlined">search</span> Buscar
+    </button>
+  </div>
+
+  @if (personales.length > 0) {
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="edu-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>Cargo</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pc of personales; track pc.id_persona) {
+          <tr>
+            <td class="text-muted">#{{pc.id_persona}}</td>
+            <td class="fw-medium">{{pc.nombre}}</td>
+            <td>{{pc.apellido}}</td>
+            <td>{{pc.cargo}}</td>
+            <td class="text-center">
+              <div class="action-btns">
+                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="editar(pc)" title="Editar">
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button class="btn-icon btn-delete" (click)="eliminar(pc)" title="Eliminar">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas > 1) {
+    <div class="pagination-bar">
+      <span class="pagination-info">{{ totalElementos }} resultados</span>
+      <div class="pagination-btns">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual === 0" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+        @for (p of paginasVisibles(); track p) {
+        <button class="btn btn-sm" [class.btn-primary]="p === paginaActual" [class.btn-outline-secondary]="p !== paginaActual" (click)="cambiarPagina(p)">{{ p + 1 }}</button>
+        }
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual >= totalPaginas - 1" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="empty-state">
+    <span class="material-symbols-outlined">badge</span>
+    <p>No se encontraron trabajadores</p>
+  </div>
+  }
+
+  <div class="mobile-cards">
+    @for (pc of personales; track pc.id_persona) {
+    <div class="mobile-card">
+      <div class="mobile-card-header">
+        <span class="mobile-card-num">#{{pc.id_persona}}</span>
+      </div>
+      <div class="mobile-card-body">
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Nombre</span>
+          <span class="mobile-card-value">{{pc.nombre}}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Apellido</span>
+          <span class="mobile-card-value">{{pc.apellido}}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Cargo</span>
+          <span class="mobile-card-value">{{pc.cargo}}</span>
+        </div>
+      </div>
+      <div class="mobile-card-actions">
+        <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="editar(pc)">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button class="btn-icon btn-delete" (click)="eliminar(pc)">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

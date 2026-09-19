@@ -1,27 +1,77 @@
-# RegistroColegio
+# Registro Colegio — Frontend (Angular)
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.6.
+Aplicación web (SPA) para el registro de personal, alumnas, padres/visitantes e ingresos de un colegio. Consume la API REST del [backend](https://github.com/LuisT2203/Registro-Colegio) y funciona como panel de portería y administración.
 
-## Development server
+## Stack
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+| Tecnología | Versión |
+|---|---|
+| Angular | 17 |
+| TypeScript | 5.4 |
+| RxJS | 7.8 |
+| Bootstrap | 5.3 |
+| ng-select | 12 |
+| ApexCharts / ng-apexcharts | para el dashboard de informes |
+| ngx-toastr | notificaciones |
 
-## Code scaffolding
+## Funcionalidades
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Login con JWT (guarda access + refresh token y **renueva el access token automáticamente** antes de que expire).
+- CRUD de trabajadores, alumnas, padres (con vinculación de alumnas) y personas externas.
+- Registro de ingresos por tipo (trabajador / padre / externo) con filtros por fecha.
+- Registro de salidas de alumnas y encargos.
+- Dashboard de informes con horas trabajadas por persona y exportación a PDF/Excel.
+- Interfaz responsive: tablas en escritorio y tarjetas en móvil (< 768px).
 
-## Build
+## Arquitectura
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- **`comp/`** — componentes (vistas).
+- **`service/`** — servicios con `HttpClient`; los unificados son `persona.service`, `ingreso.service` y `padre-alumna.service`.
+- **`model/`** — clases e interfaces TypeScript.
+- **`auth.interceptor.ts`** — agrega el header `Authorization: Bearer` a cada request (salvo login y refresh).
+- **Guards** — `authGuard` (solo admin), `authUserGuard` y `authenticatedGuard`.
 
-## Running unit tests
+## Rutas principales
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+| Ruta | Componente | Guard |
+|---|---|---|
+| `/login` | LoginComponent | authenticatedGuard |
+| `/inicio` | InicioComponent (dashboard) | authUserGuard |
+| `/Trabajadores` | PersonalcolegioComponent | authGuard |
+| `/Alumnas` | AlumnaComponent | authGuard |
+| `/Padres` | PpffComponent | authGuard |
+| `/Externos` | PersonaexternaComponent | authGuard |
+| `/IngresoTrabajador` · `/IngresoPadre` · `/IngresoExterno` | componentes de ingreso | authGuard |
+| `/Salidas` | SalidasComponent | authGuard |
+| `/Informes` | PCConsultasComponent | authGuard |
+| `/Encargo` | EncargoComponent | authUserGuard |
 
-## Running end-to-end tests
+## Cómo correrlo
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+1. Instalar dependencias:
+   ```bash
+   npm install
+   ```
+2. Configurar la URL del backend en `src/environments/environment.development.ts`:
+   ```ts
+   export const environment = { API_URL: 'http://localhost:8080' };
+   ```
+   (Usar `localhost`, no la IP de la máquina, si se va a correr en otra PC.)
+3. Levantar el servidor de desarrollo:
+   ```bash
+   npm start
+   ```
+4. Abrir `http://localhost:4200` e ingresar con un usuario del backend (por ejemplo `admin` / `admin123`).
 
-## Further help
+> El backend debe estar corriendo para que el login funcione.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Build de producción
+
+```bash
+npm run build
+```
+
+## Autor
+
+**Luis Terán** — Desarrollador Backend Java · Spring Boot + Angular
+[GitHub](https://github.com/LuisT2203) · [LinkedIn](https://www.linkedin.com/in/luis-teran-dev/)

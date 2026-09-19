@@ -1,0 +1,171 @@
+<div class="page-card">
+  <div class="page-header">
+    <h2>Alumnas</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAlumna" (click)="resetForm()">
+      <span class="material-symbols-outlined">add</span> Nueva Alumna
+    </button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label>Grado</label>
+      <select [(ngModel)]="filtroGrado" class="form-select">
+        <option value="">Seleccionar...</option>
+        @for (g of grados; track g) {
+        <option [value]="g">{{g}}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Nivel</label>
+      <select [(ngModel)]="filtroNivel" class="form-select">
+        <option value="">Seleccionar...</option>
+        <option value="Primaria">Primaria</option>
+        <option value="Secundaria">Secundaria</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Seccion</label>
+      <select [(ngModel)]="filtroSeccion" class="form-select">
+        <option value="">Seleccionar...</option>
+        <option value="A">A</option>
+        <option value="B">B</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" (click)="buscarAlumnas()">
+      <span class="material-symbols-outlined">search</span> Buscar
+    </button>
+  </div>
+
+  @if (cargado && alumnas.length > 0) {
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Grado</th>
+            <th>Nivel</th>
+            <th>Seccion</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of alumnas; let i = index">
+            <td>{{ paginaActual * pageSize + i + 1 }}</td>
+            <td>{{ a.nombre }}</td>
+            <td>{{ a.apellido }}</td>
+            <td>{{ a.grado }}</td>
+            <td>{{ a.nivel }}</td>
+            <td>{{ a.seccion }}</td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalAlumna" (click)="editar(a)">Editar</button>
+              <button class="btn btn-sm btn-outline-danger" (click)="eliminar(a)">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas > 1) {
+    <div class="pagination-bar">
+      <span class="pagination-info">{{ totalElementos }} resultados</span>
+      <div class="pagination-btns">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual === 0" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+        @for (p of paginasVisibles(); track p) {
+        <button class="btn btn-sm" [class.btn-primary]="p === paginaActual" [class.btn-outline-secondary]="p !== paginaActual" (click)="cambiarPagina(p)">{{ p + 1 }}</button>
+        }
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual >= totalPaginas - 1" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="mobile-cards" *ngIf="alumnas.length">
+    <div class="mobile-card" *ngFor="let a of alumnas; let i = index">
+      <div class="card-header">
+        <span>{{ a.nombre }} {{ a.apellido }}</span>
+        <span class="badge">{{ a.grado }} - {{ a.seccion }}</span>
+      </div>
+      <div class="card-body">
+        <div>Nivel: {{ a.nivel }}</div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalAlumna" (click)="editar(a)">Editar</button>
+        <button class="btn btn-sm btn-outline-danger" (click)="eliminar(a)">Eliminar</button>
+      </div>
+    </div>
+    @if (totalPaginas > 1) {
+    <div class="pagination-bar">
+      <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual === 0" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+      @for (p of paginasVisibles(); track p) {
+      <button class="btn btn-sm" [class.btn-primary]="p === paginaActual" [class.btn-outline-secondary]="p !== paginaActual" (click)="cambiarPagina(p)">{{ p + 1 }}</button>
+      }
+      <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual >= totalPaginas - 1" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+    </div>
+    }
+  </div>
+  } @else if (cargado) {
+  <div class="empty-state">
+    <span class="material-symbols-outlined">search_off</span>
+    <p>No se encontraron alumnas para los filtros seleccionados</p>
+  </div>
+  } @else {
+  <div class="empty-state">
+    <span class="material-symbols-outlined">school</span>
+    <p>Seleccione un grado y seccion para ver las alumnas</p>
+  </div>
+  }
+</div>
+
+<div class="modal fade" id="modalAlumna" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ insUpd ? 'Nueva' : 'Editar' }} Alumna</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form #aluForm="ngForm">
+          <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text" class="form-control" [(ngModel)]="alumna.nombre" name="nombre" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-control" [(ngModel)]="alumna.apellido" name="apellido" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Grado</label>
+            <select [(ngModel)]="alumna.grado" name="grado" class="form-select" required>
+              <option value="">Seleccionar...</option>
+              @for (g of grados; track g) { <option [value]="g">{{g}}</option> }
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nivel</label>
+            <select [(ngModel)]="alumna.nivel" name="nivel" class="form-select" required>
+              <option value="">Seleccionar...</option>
+              <option value="Primaria">Primaria</option>
+              <option value="Secundaria">Secundaria</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Seccion</label>
+            <select [(ngModel)]="alumna.seccion" name="seccion" class="form-select" required>
+              <option value="">Seleccionar...</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="agregar()">{{ textoBoton }}</button>
+      </div>
+    </div>
+  </div>
+</div>

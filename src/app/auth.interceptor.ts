@@ -3,17 +3,15 @@ import { inject } from '@angular/core';
 import { AuthService } from './service/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const authService = inject(AuthService); // Inyecta el servicio de autenticación
-  const token = authService.getToken(); // Obtiene el token del servicio
+  const authService = inject(AuthService);
+  const token = authService.getToken();
 
-  // Si existe un token, clonamos la solicitud y agregamos el token en la cabecera
-  if (token) {
+  if (token && !req.url.includes('/api/usuario/login') && !req.url.includes('/api/usuario/refresh')) {
     const authReq = req.clone({
       setHeaders: { Authorization: `Bearer ${token}` },
     });
     return next(authReq);
   }
 
-  // Si no hay token, simplemente pasamos la solicitud original
   return next(req);
 };

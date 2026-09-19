@@ -10,8 +10,10 @@ div img{
 	width: 70%;
 	justify-content: center;
 }
-body{
-  overflow: hidden;
+body {
+  /* overflow: hidden; */  /* Elimina o comenta esta línea */
+  overflow-x: hidden;      /* Solo oculta el scroll horizontal */
+  overflow-y: auto;        /* Permite scroll vertical */
 }
 .sidebar{
   position: fixed;
@@ -256,28 +258,74 @@ body{
   font-weight: 600;
 }
 
-@media screen and (max-width: 400px){
-  .sidebar{
-    width: 240px;
+/* --- RESPONSIVE SIDEBAR Y HOME SECTION --- */
+@media screen and (max-width: 576px) {
+  body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
   }
-  .sidebar.close{
-    width: 78px;
+  .sidebar {
+    width: 80vw !important;         /* Sidebar ocupa el 80% del ancho */
+    left: -80vw !important;         /* Oculta el sidebar por defecto */
+    z-index: 1050;
+    transition: left 0.3s, width 0.3s;
   }
-  .sidebar .profile-details{
-    width: 240px;
+  .sidebar.open {
+    left: 0 !important;             /* Muestra el sidebar */
   }
-  .sidebar.close .profile-details{
-    background: none;
+  .sidebar.close {
+    width: 0 !important;
+    left: -80vw !important;
   }
-  .sidebar.close .profile-details{
-    width: 78px;
+  .home-section {
+    left: 0 !important;
+    width: 100vw !important;
+    padding: 2vw !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+    transition: filter 0.3s;
   }
-  .home-section{
-    left: 240px;
-    width: calc(100% - 240px);
+  /* Cuando el sidebar está abierto, oscurece el fondo */
+  .sidebar.open ~ .home-section {
+    filter: blur(2px) brightness(0.8);
+    pointer-events: none;
+    user-select: none;
   }
-  .sidebar.close ~ .home-section{
-    left: 78px;
-    width: calc(100% - 78px);
+  /* Cards y contenedores */
+  .card {
+    max-width: 100vw !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+  }
+  .container,
+  .container-fluid {
+    padding-left: 2vw !important;
+    padding-right: 2vw !important;
+    max-width: 100vw !important;
+  }
+  .buscar {
+    width: 100% !important;
+    max-width: 100vw !important;
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* --- Overlay para cerrar el sidebar en móvil --- */
+@media screen and (max-width: 576px) {
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    z-index: 1049;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.3);
+  }
+  .sidebar.open + .sidebar-overlay {
+    display: block;
   }
 }

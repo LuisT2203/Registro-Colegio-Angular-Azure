@@ -1,11 +1,13 @@
-import { Ipersonalcolegio } from "./iPersonalColegio";
+import { iPersona } from "./iPersona";
+import { iAlumna } from "./iAlumna";
 
-export interface Iingresopersonal{
-  id_ingresoPersonal:number,
-  fecha: Date,
+export interface iIngresoPersonal {
+  id_ingreso: number,
+  fecha: string,
   hora_ingreso: string,
   hora_salida: string,
-  numeroRegistro:number
-  personal : Ipersonalcolegio
-
+  motivo: string,
+  numero_registro: number,
+  persona: iPersona,
+  alumna?: iAlumna
 }

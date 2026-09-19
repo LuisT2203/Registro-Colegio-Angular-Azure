@@ -1,124 +1,122 @@
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
-
-    <style>
-        body {
-            background-color: #f8f9fa; /* Agrega un color de fondo a la página */
-        }
-
-        .container {
-            margin-top: 50px; /* Ajusta el margen superior para centrar la tabla */
-        }
-    </style>
-
-<div class="container mt-4">
-  <div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fs-4 fw-bold" id="personalModalLabel">{{insUpd ? 'Nueva Persona' : 'Editar Persona'}}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="personalModalLabel">{{insUpd ? 'Nuevo Encargo' : 'Editar Encargo'}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form #PersonalForm="ngForm" (ngSubmit)="agregarEnc(); PersonalForm.reset()" class="modal-body">
+        <input [(ngModel)]="encargo.id_enc" name="id_enc" type="hidden" />
+        <div class="mb-3">
+          <label>Fecha</label>
+          <input [(ngModel)]="encargo.fecha_enc" name="fecha_enc" type="date" class="form-control" required />
         </div>
-        <div class="modal-body">
-          <form #PersonalForm="ngForm" (ngSubmit)="agregarEnc(); PersonalForm.reset()">
-            <div class="form-group">
-              <input [(ngModel)]="encargo.id_enc" name="id_enc" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Fecha</label>
-              <input [(ngModel)]="encargo.fecha_enc" name="fecha_enc" type="date" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Encargo</label>
-              <input [(ngModel)]="encargo.encargoNom" name="encargoNom" type="text" class="form-control" />
-            </div>
-            <button type="submit" class="btn btn-success">{{textoBoton}}</button>
-          </form>
+        <div class="mb-3">
+          <label>Encargo</label>
+          <input [(ngModel)]="encargo.encargo" name="encargo" type="text" class="form-control" required />
         </div>
-      </div>
-    </div>
-  </div>
-
-  <h2 class="text-center mb-4">Lista de Encargos</h2>
-  <div class="buscar">
-    <div class="container1" style=" margin-left: auto; margin-right: 20px;">
-      <div class="row justify-content-start">
-        <div class="col-md-6-start">
-          <form (ngSubmit)="buscarPorNombreE()">
-            <div class="form-group">
-              <label for="idPersonaE">Buscar por nombre</label>
-              <input type="text" class="form-control" [(ngModel)]="encargoNom" id="encargoNom" name="encargoNom"
-                required />
-            </div>
-            <button type="submit" class="btn btn-primary">Buscar</button>
-          </form>
+        <div class="text-end">
+          <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">{{ textoBoton }}</button>
         </div>
-      </div>
+      </form>
     </div>
-    <div class="container2" style=" margin-right: auto;">
-      <div class="row justify-content-start">
-        <div class="col-md-6-start">
-          <form (ngSubmit)="buscarPorFecha()">
-            <div class="form-group">
-              <label for="fechaBusqueda">Ingrese la fecha</label>
-              <input type="date" class="form-control" [(ngModel)]="fechaBusqueda" id="fechaBusqueda" name="fechaBusqueda"
-                required />
-            </div>
-            <button type="submit" class="btn btn-primary">Buscar</button>
-
-          </form>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="table-responsive">
-  <div class="table-title">
-    <div class="row">
-      <div class="col-sm-6 p-0 flex justify-content-lg-start justify-content-center">
-        <h2 class="ml-lg-1">Módulo de Encargos</h2>
-      </div>
-      <div class="col-sm-6 p-0 flex justify-content-lg-end justify-content-end">
-        <a (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#personalModal" type="button"
-        name="btn_nuevo" id="btn_nuevo" class="btn btn-success" >
-        <i class="bi bi-person-fill-add"></i>
-          <span>Agregar Nuevo Encargo</span>
-        </a>
-
-      </div>
-    </div>
-  </div>
-
-  <table class="table table-striped">
-    <thead class="table-dark">
-      <tr>
-        <th>Numero</th>
-        <th>Fecha</th>
-        <th>Encargo</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (e of encargos1; track e.id_enc){
-      <tr>
-        <td>{{e.numeroRegistro}}</td>
-        <td><label class="badge badge-primary-soft"><i class="bi bi-calendar-fill"></i>{{e.fecha_enc}}</label></td>
-        <td>{{e.encargoNom}}</td>
-        <td>
-          <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#personalModal"
-                  (click)="editar(e)">
-            <i class="bi bi-pencil"></i>
-          </button>
-          <button class="btn btn-danger" (click)="eliminar(e)">
-            <i class="bi bi-trash"></i>
-          </button>
-        </td>
-      </tr>
-    }
-    </tbody>
-  </table>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
-crossorigin="anonymous"></script>
+
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Modulo de Encargos</h2>
+      <p class="page-sub">Gestion de encargos registrados</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="resetForm()">
+      <span class="material-symbols-outlined">add_box</span>
+      Nuevo Encargo
+    </button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-group">
+      <form (ngSubmit)="buscarPorNombre()">
+        <label>Buscar por nombre</label>
+        <input type="text" [(ngModel)]="encargoNombre" name="encargoNombre" class="form-control" placeholder="Nombre del encargo" />
+        <button type="submit" class="btn btn-primary">Buscar</button>
+      </form>
+    </div>
+    <div class="filter-group">
+      <form (ngSubmit)="buscarPorFecha()">
+        <label>Buscar por fecha</label>
+        <input type="date" [(ngModel)]="fechaBusqueda" name="fechaBusqueda" class="form-control" />
+        <button type="submit" class="btn btn-primary">Buscar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="edu-table">
+        <thead>
+          <tr>
+            <th>N</th>
+            <th>Fecha</th>
+            <th>Encargo</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of encargos1; track e.id_enc) {
+          <tr>
+            <td class="text-muted">#{{e.numero_registro}}</td>
+            <td>
+              <span class="badge-chip">
+                <span class="material-symbols-outlined">calendar_today</span>
+                {{e.fecha_enc}}
+              </span>
+            </td>
+            <td class="fw-medium">{{e.encargo}}</td>
+            <td class="text-center">
+              <div class="action-btns">
+                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="editar(e)" title="Editar">
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button class="btn-icon btn-delete" (click)="eliminar(e)" title="Eliminar">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mobile-cards">
+    @for (e of encargos1; track e.id_enc) {
+    <div class="mobile-card">
+      <div class="mobile-card-header">
+        <span class="mobile-card-num">#{{e.numero_registro}}</span>
+      </div>
+      <div class="mobile-card-body">
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Fecha</span>
+          <span class="mobile-card-value">{{e.fecha_enc}}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Encargo</span>
+          <span class="mobile-card-value">{{e.encargo}}</span>
+        </div>
+      </div>
+      <div class="mobile-card-actions">
+        <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal" (click)="editar(e)">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button class="btn-icon btn-delete" (click)="eliminar(e)">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

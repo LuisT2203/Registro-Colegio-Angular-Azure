@@ -1,123 +1,118 @@
-import { CommonModule, NgFor } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IngresopersonalService } from '../../service/ingresopersonal.service';
+import { IngresoService } from '../../service/ingreso.service';
+import { PersonaService } from '../../service/persona.service';
 import { ToastrService } from 'ngx-toastr';
-import { Iingresopersonal } from '../../model/iIngresoPersonal';
-import { Ingresopersonal } from '../../model/ingresopersonal';
-import { PersonalColegio } from '../../model/personalcolegio';
-import { PersonalcolegioService } from '../../service/personalcolegio.service';
-import { Ipersonalcolegio } from '../../model/iPersonalColegio';
+import { iIngresoPersonal } from '../../model/iIngresoPersonal';
+import { IngresoPersonal } from '../../model/ingreso-personal';
+import { Trabajador } from '../../model/trabajador';
+import { iTrabajador } from '../../model/iTrabajador';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MensajeResponse } from '../../model/MensajeResponse';
 
 @Component({
   selector: 'app-ingreso-personal',
   standalone: true,
-  imports: [CommonModule, FormsModule,NgFor,NgSelectModule],
+  imports: [CommonModule, FormsModule, NgSelectModule],
   templateUrl: './ingreso-personal.component.html',
   styleUrl: './ingreso-personal.component.css'
 })
 export class IngresoPersonalComponent implements OnInit {
 
-  constructor(private service:IngresopersonalService, private servicePC: PersonalcolegioService,
-    private toastr: ToastrService){}
+  constructor(private service: IngresoService, private personaService: PersonaService,
+    private toastr: ToastrService) { }
 
+  personales: iTrabajador[] = [];
+  textoBoton = "Agregar";
+  ingreso = new IngresoPersonal();
+  personal = new Trabajador();
+  insUpd = true;
+  ingresos1: any[] = [];
+  fechaBusqueda: string = '';
+  idPersona: number | null = null;
+  searchTerm: string = '';
 
-    personales : Ipersonalcolegio[]=[];
-    textoBoton ="Agregar";
-    ingreso = new Ingresopersonal();
-    personal = new PersonalColegio();
-    insUpd = true;
-    ingresos1: any[] = [];
-    fechaBusqueda: string = '';
-    idPersonal: number | null = null;
+  get filteredIngresos(): any[] {
+    if (!this.searchTerm) return this.ingresos1;
+    const term = this.searchTerm.toLowerCase();
+    return this.ingresos1.filter((i: any) =>
+      i.persona?.nombre?.toLowerCase().includes(term) ||
+      i.persona?.apellido?.toLowerCase().includes(term)
+    );
+  }
 
   ngOnInit(): void {
-
     this.cargarIngresos();
     this.getPersonales();
     this.setCurrentTime();
-
-
   }
+
   setCurrentTime() {
     const now = new Date();
-    const timeString = now.toTimeString().slice(0, 5); // Obtiene la hora en formato HH:MM
-    this.ingreso.hora_ingreso = timeString;
-    this.ingreso.hora_salida = timeString;
+    this.ingreso.hora_ingreso = now.toTimeString().slice(0, 5);
+    this.ingreso.hora_salida = now.toTimeString().slice(0, 5);
   }
-
 
   cargarIngresos(): void {
-    if (!this.fechaBusqueda && !this.idPersonal) {
-        // Obtener la fecha actual local en formato 'YYYY-MM-DD'
-        const fechaLocal = new Date();
-        const year = fechaLocal.getFullYear();
-        const month = String(fechaLocal.getMonth() + 1).padStart(2, '0'); // Los meses en JavaScript van de 0 a 11
-        const day = String(fechaLocal.getDate()).padStart(2, '0');
-        this.fechaBusqueda = `${year}-${month}-${day}`;
+    if (!this.fechaBusqueda && !this.idPersona) {
+      const fechaLocal = new Date();
+      const year = fechaLocal.getFullYear();
+      const month = String(fechaLocal.getMonth() + 1).padStart(2, '0');
+      const day = String(fechaLocal.getDate()).padStart(2, '0');
+      this.fechaBusqueda = `${year}-${month}-${day}`;
     }
 
-    this.service.listarIngresoPC(this.fechaBusqueda, this.idPersonal || undefined)
-        .subscribe(
-            (data: MensajeResponse) => {
-              if (data && data.object) { // Validación de que data y data.object existen
-                this.ingresos1 = data.object;
-
-                if (this.ingresos1.length === 0) {
-                  // Mostrar mensaje si no hay registros tras el filtro
-                  this.toastr.info(data.mensaje, 'Información');
-              }
-            } else {
-              // Manejar el caso en que no se encontró ningún dato
-              this.toastr.info(data.mensaje, 'Información');
-              this.ingresos1 = []; // Asegurarse de que ingresos1 esté vacío
+    this.service.listarIngreso(this.fechaBusqueda, this.idPersona || undefined, 'TRABAJADOR')
+      .subscribe(
+        (data: MensajeResponse) => {
+          if (data && data.object) {
+            this.ingresos1 = data.object;
+            if (this.ingresos1.length === 0) {
+              this.toastr.info(data.mensaje, 'Informacion');
+            }
+          } else {
+            this.toastr.info(data.mensaje, 'Informacion');
+            this.ingresos1 = [];
           }
         },
-            error => {
-              console.error('Error al obtener los padres', error);
-              this.toastr.error(error.error, 'Error');
-            }
-        );
-}
+        error => {
+          console.error('Error al obtener los ingresos', error);
+          this.toastr.error(error.error, 'Error');
+        }
+      );
+  }
+
   buscarPorFecha(): void {
-    this.idPersonal = null;
+    this.idPersona = null;
     this.cargarIngresos();
   }
+
   buscarPorId(): void {
     this.fechaBusqueda = '';
     this.cargarIngresos();
   }
 
-  editar(ipc: Iingresopersonal) {
+  editar(ip: iIngresoPersonal) {
     this.textoBoton = "Actualizar";
     this.insUpd = false;
-    this.service.getIPC(ipc.id_ingresoPersonal).subscribe(
+    this.service.getIngreso(ip.id_ingreso).subscribe(
       (data: any) => {
         this.ingreso = data;
-         // Encuentra la persona correspondiente en la lista de personales
-         //No cargaba el select al presionar editar
-         // Busca en la lista de personales (`this.personales`) el objeto que tenga un `id_personal` igual al `id_personal` del objeto asociado al ingreso (`this.ingreso.personal`).
-        // Este proceso es realizado mediante el método `find` que devuelve el primer objeto que cumple con la condición especificada.
-
-        const personalSeleccionado = this.personales
-        .find(p => p.id_personal === this.ingreso.personal?.id_personal);
-
-
-        // Reasignar el valor correcto
+        const personaSeleccionada = this.personales
+          .find(p => p.id_persona === this.ingreso.persona?.id_persona);
         setTimeout(() => {
-          this.ingreso.personal = personalSeleccionado!;
+          this.ingreso.persona = personaSeleccionada!;
         }, 0);
       }
     );
   }
 
-  agregarIPC() {
+  agregarIngreso() {
     if (this.insUpd) {
-      this.service.insertarIPC(this.ingreso).subscribe(
-        (resp:MensajeResponse) => {
-          this.toastr.success(resp.mensaje, 'Éxito');
+      this.service.insertarIngreso(this.ingreso).subscribe(
+        (resp: MensajeResponse) => {
+          this.toastr.success(resp.mensaje, 'Exito');
           this.cargarIngresos();
           this.resetForm();
         },
@@ -127,11 +122,11 @@ export class IngresoPersonalComponent implements OnInit {
         }
       );
     } else {
-      this.service.actualizarIPC(this.ingreso).subscribe(
-        (resp:MensajeResponse) => {
+      this.service.actualizarIngreso(this.ingreso).subscribe(
+        (resp: MensajeResponse) => {
           this.cargarIngresos();
+          this.toastr.success(resp.mensaje, 'Exito');
           this.resetForm();
-          this.toastr.success(resp.mensaje, 'Éxito');
         },
         (error) => {
           console.error('Error al actualizar:', error);
@@ -142,59 +137,53 @@ export class IngresoPersonalComponent implements OnInit {
   }
 
   resetForm() {
-    this.ingreso = new Ingresopersonal();
+    this.ingreso = new IngresoPersonal();
     this.insUpd = true;
     this.textoBoton = "Agregar";
     this.setCurrentTime();
-    // Cierra el modal programáticamente
-
   }
 
-  eliminar(ipc: Iingresopersonal) {
-    if (confirm("¿Estás seguro de eliminar este empleado?")) {
-        this.service.eliminarIPC(ipc.id_ingresoPersonal).subscribe(
-            (resp :MensajeResponse) => {
-              this.cargarIngresos(); // Actualizar la lista después de eliminar
-              this.toastr.info(resp.mensaje, 'Eliminado');
-            }
-        );
+  eliminar(ip: iIngresoPersonal) {
+    if (confirm("Estas seguro de eliminar este ingreso?")) {
+      this.service.eliminarIngreso(ip.id_ingreso).subscribe(
+        (resp: MensajeResponse) => {
+          this.cargarIngresos();
+          this.toastr.info(resp.mensaje, 'Eliminado');
+        }
+      );
     }
   }
 
-  agregarPC()  {
-      this.servicePC.insertarPC(this.personal).subscribe(
-        (resp:MensajeResponse) => {
-          this.resetForm();
-          this.toastr.success(resp.mensaje, 'Éxito');
-          this.getPersonales();
-        },
-        (error) => {
-          console.error('Error al agregar:', error);
-          this.toastr.error(error.error, 'Error');
-        }
-      );
-}
-
-getPersonales(){
-  this.servicePC.getPCS().subscribe(
-    (data:any)=>this.personales=data?.object || []
-  );
-}
-descargarPdf(id_personal: number) {
-  console.log('ID Personal recibido:', id_personal);
-  if (!id_personal) {
-    console.error('ID Personal no definido');
-    return;
+  agregarPersona() {
+    this.personaService.insertarPersona(this.personal).subscribe(
+      (resp: MensajeResponse) => {
+        this.abrirModalIngreso();
+        this.toastr.success(resp.mensaje, 'Exito');
+        this.getPersonales();
+      },
+      (error) => {
+        console.error('Error al agregar:', error);
+        this.toastr.error(error.error, 'Error');
+      }
+    );
   }
-  this.service.exportPdfById(id_personal).subscribe((data: Blob) => {
-    const blob = new Blob([data], { type: 'application/pdf' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ReportePersonal_${id_personal}.pdf`;
-    a.click();
-    window.URL.revokeObjectURL(url);
-  });
-}
 
+  getPersonales() {
+    this.personaService.listarTodosTrabajadores().subscribe(
+      (data: any) => this.personales = data?.object || []
+    );
+  }
+
+  abrirModalIngreso() {
+    this.insUpd = true;
+    this.textoBoton = "Agregar";
+    this.ingreso = new IngresoPersonal();
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    this.ingreso.fecha = `${y}-${m}-${d}`;
+    this.ingreso.hora_ingreso = now.toTimeString().slice(0, 5);
+    this.ingreso.hora_salida = now.toTimeString().slice(0, 5);
+  }
 }

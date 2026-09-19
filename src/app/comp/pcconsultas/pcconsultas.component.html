@@ -1,0 +1,265 @@
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Informes de Personal</h2>
+      <p class="page-sub">Consulta y análisis de horas trabajadas</p>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Seleccionar trabajador</label>
+        <ng-select
+          [items]="personales"
+          bindLabel="nombre"
+          [(ngModel)]="personalSeleccionado"
+          (ngModelChange)="onPersonalChange($event)"
+          [searchable]="true"
+          [clearable]="true"
+          placeholder="Buscar trabajador...">
+          <ng-template ng-label-tmp let-item="item">
+            {{ item.nombre }} {{ item.apellido }}
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item">
+            {{ item.nombre }} {{ item.apellido }}
+            <small class="text-muted"> — {{ item.cargo }}</small>
+          </ng-template>
+        </ng-select>
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <div class="periodo-btns">
+        <button class="btn-outline-periodo" (click)="setHoy()" [class.active]="filtroActual === 'hoy'">Hoy</button>
+        <button class="btn-outline-periodo" (click)="setSemana()" [class.active]="filtroActual === 'semana'">Esta Semana</button>
+        <button class="btn-outline-periodo" (click)="setMes()" [class.active]="filtroActual === 'mes'">Este Mes</button>
+        <button class="btn-outline-periodo btn-todos" (click)="setTodos()" [class.active]="filtroActual === 'todos'">Total</button>
+      </div>
+
+      <div class="fecha-inputs">
+        <div class="filter-group">
+          <label>Desde</label>
+          <div class="input-with-icon">
+            <span class="material-symbols-outlined">calendar_month</span>
+            <input type="date" [(ngModel)]="fechaInicio" class="form-control" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Hasta</label>
+          <div class="input-with-icon">
+            <span class="material-symbols-outlined">calendar_month</span>
+            <input type="date" [(ngModel)]="fechaFin" class="form-control" />
+          </div>
+        </div>
+        <button class="btn btn-primary btn-consultar" (click)="consultar()">
+          <span class="material-symbols-outlined">search</span> Consultar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (consultado) {
+  <div class="stats-grid">
+    <div class="stat-card stat-primary">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">schedule</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Total Horas</span>
+        <span class="stat-value">{{ totalHoras }}h</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-success">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">calendar_month</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Dias Trabajados</span>
+        <span class="stat-value">{{ diasTrabajados }}</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-info">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">trending_up</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Promedio Diario</span>
+        <span class="stat-value">{{ promedioDiario }}h</span>
+      </div>
+    </div>
+
+    <div class="stat-card stat-worker">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">badge</span>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">{{ nombreTrabajador }}</span>
+        <span class="stat-sub">{{ cargoTrabajador }}</span>
+      </div>
+    </div>
+  </div>
+
+  @if (detalle.length > 0) {
+  <div class="charts-grid">
+    <div class="chart-section chart-bar">
+      <div class="chart-header">
+        <div class="chart-header-left">
+          <div class="chart-icon">
+            <span class="material-symbols-outlined">bar_chart</span>
+          </div>
+          <div class="chart-title-group">
+            @switch (filtroActual) {
+              @case ('hoy') { <h3>Tendencia del Dia</h3> }
+              @case ('semana') { <h3>Tendencia Semanal</h3> }
+              @case ('mes') { <h3>Tendencia Mensual</h3> }
+              @default { <h3>Tendencia por Mes</h3> }
+            }
+            <p>{{ detalle.length }} registros</p>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <div class="chart-legend-dot"></div>
+          <span>Horas trabajadas</span>
+        </div>
+      </div>
+      <div class="chart-body">
+        <apx-chart
+          [series]="barChartOptions.series"
+          [chart]="barChartOptions.chart"
+          [plotOptions]="barChartOptions.plotOptions"
+          [fill]="barChartOptions.fill"
+          [colors]="barChartOptions.colors"
+          [dataLabels]="barChartOptions.dataLabels"
+          [tooltip]="barChartOptions.tooltip"
+          [xaxis]="barChartOptions.xaxis"
+          [yaxis]="barChartOptions.yaxis"
+          [grid]="barChartOptions.grid"
+          [responsive]="barChartOptions.responsive">
+        </apx-chart>
+      </div>
+    </div>
+
+    <div class="chart-section chart-donut">
+      <div class="chart-header">
+        <div class="chart-header-left">
+          <div class="chart-icon chart-icon-donut">
+            <span class="material-symbols-outlined">donut_large</span>
+          </div>
+          <div class="chart-title-group">
+            <h3>Distribución Semanal</h3>
+            <p>Horas por día de la semana</p>
+          </div>
+        </div>
+      </div>
+      <div class="chart-body">
+        <apx-chart
+          [series]="donutChartOptions.series"
+          [chart]="donutChartOptions.chart"
+          [labels]="donutChartOptions.labels"
+          [colors]="donutChartOptions.colors"
+          [plotOptions]="donutChartOptions.plotOptions"
+          [dataLabels]="donutChartOptions.dataLabels"
+          [legend]="donutChartOptions.legend"
+          [tooltip]="donutChartOptions.tooltip"
+          [stroke]="donutChartOptions.stroke"
+          [responsive]="donutChartOptions.responsive">
+        </apx-chart>
+      </div>
+    </div>
+  </div>
+  }
+
+  <div class="download-bar">
+    <button class="btn btn-primary" (click)="descargarPdf()">
+      <span class="material-symbols-outlined">picture_as_pdf</span> Descargar PDF
+    </button>
+    <button class="btn-excel" (click)="descargarExcel()">
+      <span class="material-symbols-outlined">table_view</span> Exportar Excel
+    </button>
+  </div>
+
+  @if (detalle.length > 0) {
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="edu-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th>Hora Ingreso</th>
+            <th>Hora Salida</th>
+            <th>Horas</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of detallePaginado; track d.id) {
+          <tr [class.row-estimado]="d.estimado">
+            <td class="text-muted">{{ d.id }}</td>
+            <td class="fw-medium">{{ d.fecha }}</td>
+            <td>{{ d.horaIngreso }}</td>
+            <td>{{ d.estimado ? '—' : d.horaSalida }}</td>
+            <td>
+              <span class="badge-chip">{{ d.horas }}h</span>
+              @if (d.estimado) { <span class="badge-estimado">Estimado</span> }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas > 1) {
+    <div class="pagination-bar">
+      <span class="pagination-info">{{ totalElementos }} registros</span>
+      <div class="pagination-btns">
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual === 0" (click)="cambiarPagina(paginaActual - 1)">Anterior</button>
+        @for (p of paginasVisibles(); track p) {
+        <button class="btn btn-sm" [class.btn-primary]="p === paginaActual" [class.btn-outline-secondary]="p !== paginaActual" (click)="cambiarPagina(p)">{{ p + 1 }}</button>
+        }
+        <button class="btn btn-sm btn-outline-secondary" [disabled]="paginaActual >= totalPaginas - 1" (click)="cambiarPagina(paginaActual + 1)">Siguiente</button>
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="mobile-cards">
+    @for (d of detalle; track d.id) {
+    <div class="mobile-card" [class.row-estimado]="d.estimado">
+      <div class="mobile-card-header">
+        <span class="mobile-card-num">#{{ d.id }}</span>
+        <span class="badge-chip">{{ d.fecha }}</span>
+        @if (d.estimado) { <span class="badge-estimado">Estimado</span> }
+      </div>
+      <div class="mobile-card-body">
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Ingreso</span>
+          <span class="mobile-card-value">{{ d.horaIngreso }}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Salida</span>
+          <span class="mobile-card-value">{{ d.estimado ? 'Sin registro' : d.horaSalida }}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Horas</span>
+          <span class="mobile-card-value fw-medium">{{ d.horas }}h</span>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="empty-state">
+    <span class="material-symbols-outlined">search_off</span>
+    <p>No se encontraron registros para el periodo seleccionado</p>
+  </div>
+  }
+  } @else {
+  <div class="empty-state">
+    <span class="material-symbols-outlined">person_search</span>
+    <p>Seleccione un trabajador y un rango de fechas para consultar</p>
+  </div>
+  }
+</div>

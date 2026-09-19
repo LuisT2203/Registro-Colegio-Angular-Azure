@@ -1,48 +1,40 @@
+<div class="login-wrapper">
+  <main class="login-card">
+    <div class="login-header">
+      <div class="login-shield">
+        <span class="material-symbols-outlined">security</span>
+      </div>
+      <h1>EduSecure Pro</h1>
+      <p>Enterprise Access Portal</p>
+    </div>
 
-<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.2.0/css/all.css'>
-<link rel='stylesheet' href='https://use.fontawesome.com/releases/v5.2.0/css/fontawesome.css'>
-
-
-<div class="container">
-	<div class="screen">
-
-		<div class="screen__content">
-			<form class="login">
-        <div class="logo-details">
-          <img src="/assets/static/images/Logo.png" alt="profileImg">
-        </div>
-            <div class="login__field">
-
-
-              <i class="login__icon fas fa-user"></i>
-              <input type="text" [(ngModel)]="usuario" [ngModelOptions]="{standalone: true}" id="email" class="login__input" placeholder="User name / Email" >
-            </div>
-
-
-
-
-            <div class="login__field">
-              <i class="login__icon fas fa-lock"></i>
-              <input type="password" [(ngModel)]="clave" [ngModelOptions]="{standalone: true}" id="password" class="login__input" placeholder="Password" >
-            </div>
-
-
-              <button type="submit" class="button login__submit" (click)="login()">
-                <span class="button__text">Iniciar Sesion</span>
-					      <i class="button__icon fas fa-chevron-right"></i>
-              </button>
-
-
-          </form>
-
-
-        </div>
-        <div class="screen__background">
-          <span class="screen__background__shape screen__background__shape4"></span>
-          <span class="screen__background__shape screen__background__shape3"></span>
-          <span class="screen__background__shape screen__background__shape2"></span>
-          <span class="screen__background__shape screen__background__shape1"></span>
+    <form class="login-form" (ngSubmit)="login()">
+      <div class="form-group">
+        <label for="username">Usuario</label>
+        <div class="input-icon">
+          <span class="material-symbols-outlined">person</span>
+          <input type="text" id="username" [(ngModel)]="usuario" [ngModelOptions]="{standalone: true}" placeholder="Admin ID" required />
         </div>
       </div>
+
+      <div class="form-group">
+        <label for="password">Contrasena</label>
+        <div class="input-icon">
+          <span class="material-symbols-outlined">lock</span>
+          <input type="password" id="password" [(ngModel)]="clave" [ngModelOptions]="{standalone: true}" placeholder="••••••••" required />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login">
+        Iniciar Sesion
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <span class="material-symbols-outlined">shield</span>
+      Protected by Enterprise Security Standards
     </div>
+  </main>
+</div>
 

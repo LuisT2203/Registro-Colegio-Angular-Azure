@@ -13,20 +13,23 @@ import { authenticatedGuard } from './authenticated.guard';
 import { EncargoComponent } from './comp/encargo/encargo.component';
 import { authUserGuard } from './auth-user.guard';
 import { SalidasComponent } from './comp/salidas/salidas.component';
-
+import { PCConsultasComponent } from './comp/pcconsultas/pcconsultas.component';
+import { AlumnaComponent } from './comp/alumna/alumna.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent,canActivate: [authenticatedGuard] },
+  { path: 'login', component: LoginComponent, canActivate: [authenticatedGuard] },
   { path: 'registro', component: RegistroComponent, canActivate: [authUserGuard] },
-  { path: 'PersonalColegio', component: PersonalcolegioComponent, canActivate: [authGuard] },
-  { path: 'PPFF', component: PpffComponent, canActivate: [authGuard] },
-  { path: 'PersonaExterna', component: PersonaexternaComponent, canActivate: [authGuard] },
-  { path: 'IngresoPersonalColegio', component: IngresoPersonalComponent, canActivate: [authGuard] },
-  { path: 'IngresoPPFF', component: IngresoPpffComponent, canActivate: [authGuard] },
-  { path: 'IngresoPE', component: IngresoPersonaexternaComponent, canActivate: [authGuard] },
+  { path: 'Trabajadores', component: PersonalcolegioComponent, canActivate: [authGuard] },
+  { path: 'Alumnas', component: AlumnaComponent, canActivate: [authGuard] },
+  { path: 'Padres', component: PpffComponent, canActivate: [authGuard] },
+  { path: 'Externos', component: PersonaexternaComponent, canActivate: [authGuard] },
+  { path: 'IngresoTrabajador', component: IngresoPersonalComponent, canActivate: [authGuard] },
+  { path: 'IngresoPadre', component: IngresoPpffComponent, canActivate: [authGuard] },
+  { path: 'IngresoExterno', component: IngresoPersonaexternaComponent, canActivate: [authGuard] },
   { path: 'inicio', component: InicioComponent, canActivate: [authUserGuard] },
-  { path: 'Encargo', component: EncargoComponent, canActivate: [authUserGuard]},
-  { path: 'Salidas', component: SalidasComponent, canActivate: [authGuard]},
-  { path: '**', redirectTo: '/login' }  // Redirige a login para rutas no encontradas
+  { path: 'Encargo', component: EncargoComponent, canActivate: [authUserGuard] },
+  { path: 'Salidas', component: SalidasComponent, canActivate: [authGuard] },
+  { path: 'Informes', component: PCConsultasComponent, canActivate: [authGuard] },
+  { path: '**', redirectTo: '/login' }
 ];

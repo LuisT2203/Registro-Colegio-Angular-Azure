@@ -107,15 +107,19 @@ export class AuthService {
   autoRefreshToken() : void {
     const token = this.getToken();
     if(!token){
-      return ;
+      return;
     }
 
     const payload = JSON.parse(atob(token.split('.')[1]));
     const exp = payload.exp * 1000;
 
-    const timeout = exp - Date.now()-(60 * 1000);
+    const timeout = Math.max(0, exp - Date.now() - (60 * 1000));
     setTimeout(() => {
-      this.refreshToken().subscribe()
+      this.refreshToken().subscribe({
+        error: () => {
+          this.logout();
+        }
+      });
     }, timeout);
   }
 

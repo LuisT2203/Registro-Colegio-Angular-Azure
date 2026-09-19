@@ -1,195 +1,188 @@
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-
-
-    <style>
-        body {
-            background-color: #f8f9fa; /* Agrega un color de fondo a la página */
-        }
-
-        .container {
-            margin-top: 50px; /* Ajusta el margen superior para centrar la tabla */
-        }
-    </style>
-
-<div class="container mt-4">
-  <div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="personalModalLabel">{{insUpd ? 'Nueva Persona' : 'Editar Persona'}}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form #PersonalForm="ngForm" (ngSubmit)="agregarPE(); PersonalForm.reset()">
-            <div class="form-group">
-              <input [(ngModel)]="persona.id_personaE" name="id_personaE" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Nombre Persona</label>
-              <input [(ngModel)]="persona.nombre_personaE" name="nombre_personaE" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>Apellido Persona</label>
-              <input [(ngModel)]="persona.apellido_personaE" name="apellido_personaE" type="text" class="form-control" />
-            </div>
-            <div class="form-group">
-              <label>DNI</label>
-              <input [(ngModel)]="persona.dni" name="dni" type="text" class="form-control" />
-            </div>
-            <button type="submit" class="btn btn-success">{{textoBoton}}</button>
-          </form>
-        </div>
+<div class="modal fade" id="personalModal" tabindex="-1" aria-labelledby="personalModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nueva Persona</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-    </div>
-  </div>
-
-  <div class="container mt-4">
-    <div class="modal fade" id="personalModal1" tabindex="-1" aria-labelledby="personalModalLabel1" aria-hidden="true">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title fs-4 fw-bold" id="personalModalLabel1">{{insUpd ? 'Nuevo Ingreso' : 'Editar Ingreso'}}</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <form #PersonalForm1="ngForm" (ngSubmit)="agregarIPE(); PersonalForm1.reset()">
-              <div class="form-group">
-                <input [(ngModel)]="ingreso.id_ingresoPersonaE" name="id_ingresoPersonaE" type="hidden" class="form-control" />
-              </div>
-              <div class="form-group">
-                <label>Datos de la Persona</label>
-                <ng-select  [(ngModel)]="ingreso.personaE" name="idPersonaE"  >
-                  @for (p of personas; track p.id_personaE){
-                    <ng-option [value]="p">{{p.nombre_personaE}} {{p.apellido_personaE}}
-                      {{p.dni}}
-                    </ng-option>
-                    }
-                  </ng-select>
-              </div>
-              <div class="form-group">
-                <label>Fecha</label>
-                <input [(ngModel)]="ingreso.fecha" name="fecha" type="date" class="form-control" />
-              </div>
-              <div class="form-group">
-                <label>Hora de Ingreso</label>
-                <input [(ngModel)]="ingreso.hora_ingreso" name="hora_ingreso" type="time" class="form-control" />
-              </div>
-              <div class="form-group">
-                <label>Hora de Salida</label>
-                <input [(ngModel)]="ingreso.hora_salida" name="hora_salida" type="time" class="form-control" />
-              </div>
-              <div class="form-group">
-                <label>Asunto</label>
-                <input [(ngModel)]="ingreso.asunto" name="asunto" type="text" class="form-control" />
-              </div>
-              <button type="submit" class="btn btn-success">{{textoBoton}}</button>
-            </form>
-          </div>
+      <form #PersonalForm="ngForm" (ngSubmit)="agregarPersona(); PersonalForm.reset()" class="modal-body">
+        <input [(ngModel)]="persona.id_persona" name="id_persona" type="hidden" />
+        <div class="mb-3">
+          <label>Nombre</label>
+          <input [(ngModel)]="persona.nombre" name="nombre" type="text" class="form-control" required />
         </div>
-      </div>
-    </div>
-
-    <h2 class="text-center mb-4">Lista de Personas</h2>
-    <div class="buscar" >
-			<div class="container1" style=" margin-left: 20px;margin-right: 20px;">
-				<div class="row justify-content-start">
-					<div class="col-md-6-start">
-						<form (ngSubmit)="buscarPorId()">
-							<div class="form-group">
-								<label for="idPersonaE">Buscar por nombre</label>
-								<ng-select  [(ngModel)]="idPersonaE" name="idPersonaE"  >
-                  @for (p of personas; track p.id_personaE){
-                    <ng-option [value]="p.id_personaE">{{p.nombre_personaE}} {{p.apellido_personaE}}
-                      {{p.dni}}
-                    </ng-option>
-                    }
-                  </ng-select>
-							</div>
-							<button type="submit" class="btn btn-primary">Buscar</button>
-						</form>
-					</div>
-				</div>
-			</div>
-			<div class="container2" style=" margin-right: auto;">
-				<div class="row justify-content-start">
-					<div class="col-md-6-start">
-						<form (ngSubmit)="buscarPorFecha()">
-							<div class="form-group">
-								<label for="fechaBusqueda">Ingrese la fecha</label>
-								<input type="date" class="form-control" [(ngModel)]="fechaBusqueda" id="fechaBusqueda" name="fechaBusqueda"
-									required />
-							</div>
-							<button type="submit" class="btn btn-primary">Buscar</button>
-
-						</form>
-					</div>
-				</div>
-			</div>
-		</div>
-    <div class="table-responsive">
-    <div class="table-title">
-      <div class="row">
-        <div class="col-sm-6 p-0 flex justify-content-lg-start justify-content-center">
-          <h2 class="ml-lg-1">Módulo de Personas</h2>
+        <div class="mb-3">
+          <label>Apellido</label>
+          <input [(ngModel)]="persona.apellido" name="apellido" type="text" class="form-control" required />
         </div>
-        <div class="col-sm-6 p-0 flex justify-content-lg-end justify-content-end">
-          <a (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#personalModal" type="button"
-          name="btn_nuevo" id="btn_nuevo" class="btn btn-primary" >
-          <i class="bi bi-person-fill-add"></i>
-            <span> Nueva Persona</span>
-          </a>
-          <a (click)="resetForm()" data-bs-toggle="modal" data-bs-target="#personalModal1" type="button"
-          name="btn_nuevo" id="btn_nuevo" class="btn btn-success" >
-          <i class="bi bi-person-fill-add"></i>
-            <span>Agregar Nueva Entrada</span>
-          </a>
-
+        <div class="mb-3">
+          <label>DNI</label>
+          <input [(ngModel)]="persona.dni" name="dni" type="text" class="form-control" />
         </div>
-      </div>
-    </div>
-
-    <table class="table table-striped">
-      <thead class="table-dark">
-        <tr>
-          <th>Numero</th>
-          <th>Datos de la Persona</th>
-          <th>Fecha</th>
-          <th>Hora de Ingreso</th>
-          <th>Hora de Salida</th>
-          <th>Asunto</th>
-          <th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (ipe of ingresos1; track ipe.id_ingresoPersonaE){
-        <tr>
-          <td>{{ipe.numeroRegistro}}</td>
-          <td>{{ipe.personaE.nombre_personaE}} {{ipe.personaE.apellido_personaE}} {{ipe.personaE.dni}}
-          </td>
-          <td><label class="badge badge-primary-soft"><i class="bi bi-calendar-fill"></i>{{ipe.fecha}}</label></td>
-          <td><label class="badge badge-primary-soft"><i class="bi bi-clock-fill"></i>{{ipe.hora_ingreso}}</label></td>
-          <td><label class="badge badge-primary-soft"><i class="bi bi-clock-fill"></i>{{ipe.hora_salida}}</label></td>
-          <td>{{ipe.asunto}}</td>
-          <td>
-            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#personalModal1"
-                    (click)="editar(ipe)">
-              <i class="bi bi-pencil"></i>
-            </button>
-            <button class="btn btn-danger" (click)="eliminar(ipe)">
-              <i class="bi bi-trash"></i>
-            </button>
-          </td>
-        </tr>
-      }
-      </tbody>
-    </table>
+        <div class="text-end">
+          <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Agregar</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
-  crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
+<div class="modal fade" id="personalModal1" tabindex="-1" aria-labelledby="personalModalLabel1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{insUpd ? 'Nuevo Ingreso' : 'Editar Ingreso'}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form #PersonalForm1="ngForm" (ngSubmit)="agregarIngreso()" class="modal-body">
+        <input [(ngModel)]="ingreso.id_ingreso" name="id_ingreso" type="hidden" />
+        <div class="mb-3">
+          <label>Datos de la Persona</label>
+          <ng-select [(ngModel)]="ingreso.persona" name="persona" [searchable]="true" [clearable]="true" [disabled]="!insUpd" placeholder="Buscar persona...">
+            @for (p of personas; track p.id_persona) {
+            <ng-option [value]="p">{{p.nombre}} {{p.apellido}} - DNI:{{p.dni}}</ng-option>
+            }
+          </ng-select>
+        </div>
+        <div *ngIf="!insUpd" class="row g-3 mb-3">
+          <div class="col-4">
+            <label>Fecha</label>
+            <input [(ngModel)]="ingreso.fecha" name="fecha" type="date" class="form-control" required />
+          </div>
+          <div class="col-4">
+            <label>Hora Ingreso</label>
+            <input [(ngModel)]="ingreso.hora_ingreso" name="hora_ingreso" type="time" class="form-control" required />
+          </div>
+          <div class="col-4">
+            <label>Hora Salida</label>
+            <input [(ngModel)]="ingreso.hora_salida" name="hora_salida" type="time" class="form-control" />
+          </div>
+        </div>
+        <input *ngIf="insUpd" type="hidden" name="fecha" [(ngModel)]="ingreso.fecha" required />
+        <input *ngIf="insUpd" type="hidden" name="hora_ingreso" [(ngModel)]="ingreso.hora_ingreso" required />
+        <input *ngIf="insUpd" type="hidden" name="hora_salida" [(ngModel)]="ingreso.hora_salida" />
+        <div class="mb-3">
+          <label>Motivo</label>
+          <input [(ngModel)]="ingreso.motivo" name="motivo" type="text" class="form-control" required />
+        </div>
+        <div class="text-end">
+          <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">{{textoBoton}}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Ingreso Externos</h2>
+      <p class="page-sub">Registro de ingresos y visitas</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#personalModal">
+        <span class="material-symbols-outlined">person_add</span> Nueva Persona
+      </button>
+      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#personalModal1" (click)="abrirModalIngreso()">
+        <span class="material-symbols-outlined">add_circle</span> Agregar Entrada
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-input">
+      <label class="filter-label">Buscar persona</label>
+      <ng-select [ngModel]="idPersona" (ngModelChange)="idPersona = $event; buscarPorId()" [searchable]="true" [clearable]="true" placeholder="Escribe para buscar...">
+        @for (p of personas; track p.id_persona) {
+        <ng-option [value]="p.id_persona">{{ p.nombre }} {{ p.apellido }}</ng-option>
+        }
+      </ng-select>
+    </div>
+    <div class="filter-input">
+      <label class="filter-label">Fecha</label>
+      <div class="input-with-icon">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <input type="date" [(ngModel)]="fechaBusqueda" class="form-control" (change)="buscarPorFecha()" />
+      </div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-responsive">
+      <table class="edu-table">
+        <thead>
+          <tr>
+            <th>Num</th>
+            <th>Persona</th>
+            <th>Fecha</th>
+            <th>Ingreso</th>
+            <th>Salida</th>
+            <th>Motivo</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ip of filteredIngresos; track ip.id_ingreso) {
+          <tr>
+            <td class="text-muted">#{{ip.numero_registro}}</td>
+            <td class="fw-medium">{{ip.persona?.nombre}} {{ip.persona?.apellido}}</td>
+            <td><span class="badge-chip">{{ip.fecha}}</span></td>
+            <td><span class="badge-chip">{{ip.hora_ingreso}}</span></td>
+            <td><span class="badge-chip">{{ip.hora_salida}}</span></td>
+            <td>{{ip.motivo}}</td>
+            <td class="text-center">
+              <div class="action-btns">
+                <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal1" (click)="editar(ip)" title="Editar">
+                  <span class="material-symbols-outlined">edit</span>
+                </button>
+                <button class="btn-icon btn-delete" (click)="eliminar(ip)" title="Eliminar">
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mobile-cards">
+    @for (ip of filteredIngresos; track ip.id_ingreso) {
+    <div class="mobile-card">
+      <div class="mobile-card-header">
+        <span class="mobile-card-num">#{{ip.numero_registro}}</span>
+        <span class="badge-chip">{{ip.fecha}}</span>
+      </div>
+      <div class="mobile-card-body">
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Persona</span>
+          <span class="mobile-card-value">{{ip.persona?.nombre}} {{ip.persona?.apellido}}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Ingreso</span>
+          <span class="mobile-card-value">{{ip.hora_ingreso}}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Salida</span>
+          <span class="mobile-card-value">{{ip.hora_salida}}</span>
+        </div>
+        <div class="mobile-card-row">
+          <span class="mobile-card-label">Motivo</span>
+          <span class="mobile-card-value">{{ip.motivo}}</span>
+        </div>
+      </div>
+      <div class="mobile-card-actions">
+        <button class="btn-icon btn-edit" data-bs-toggle="modal" data-bs-target="#personalModal1" (click)="editar(ip)">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button class="btn-icon btn-delete" (click)="eliminar(ip)">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

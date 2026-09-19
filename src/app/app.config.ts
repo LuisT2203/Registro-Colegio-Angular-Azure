@@ -9,7 +9,7 @@ import { provideToastr } from 'ngx-toastr';
 import { authInterceptor } from './auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideRouter(routes), provideClientHydration(),provideHttpClient(withInterceptors([authInterceptor])),provideAnimations(),provideToastr({
+  providers: [provideRouter(routes),provideHttpClient(withInterceptors([authInterceptor])),provideAnimations(),provideToastr({
     timeOut: 10000,
     positionClass: 'toast-bottom-right',
     preventDuplicates: true,

@@ -1,3 +1,4 @@
 export const environment = {
-  API_URL:'https://registro-colegio.azurewebsites.net'
+  // Lo reemplaza el Dockerfile con el valor del argumento API_URL.
+  API_URL: '__API_URL__'
 };

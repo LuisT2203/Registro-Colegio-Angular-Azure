@@ -17,10 +17,16 @@ import { ToastrService } from 'ngx-toastr';
 export class LoginComponent {
   usuario: string ="";
   clave: string ="";
+  error = '';
 
   constructor(private http: HttpClient,private router: Router,private authService: AuthService,private toastr: ToastrService) {}
 
   login(): void{
+    this.error = '';
+    if (!this.usuario.trim() || !this.clave) {
+      this.error = 'Escribí usuario y clave.';
+      return;
+    }
     this.authService.login(this.usuario, this.clave).subscribe({
       next: () => {
         this.router.navigate(['/inicio'])
@@ -28,7 +34,12 @@ export class LoginComponent {
       },
       error: (error) => {
         console.error('Login Fallido', error)
-        this.toastr.error(error.error, 'Error');
+        const crudo = typeof error?.error === 'string' ? error.error : '';
+        const mensaje = crudo.includes('Bad credentials') || crudo.includes('Error Authentication')
+          ? 'Usuario o clave incorrectos.'
+          : 'No se pudo iniciar sesión. Probá de nuevo.';
+        this.error = mensaje;
+        this.toastr.error(mensaje, 'No se pudo entrar');
       }
     })
   }

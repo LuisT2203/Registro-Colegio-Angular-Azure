@@ -30,6 +30,10 @@
         </div>
       </div>
 
+      @if (error) {
+        <div class="login-error">{{ error }}</div>
+      }
+
       <button type="submit" class="btn-login">
         Iniciar Sesion
         <span class="material-symbols-outlined">arrow_forward</span>

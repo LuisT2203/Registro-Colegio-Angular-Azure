@@ -5,6 +5,7 @@ import { IUsuario } from '../../model/iUsuario';
 import { Usuario } from '../../model/Usuario';
 import { CommonModule, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { environment } from '../../../environments/environment';
 import { MensajeResponse } from '../../model/MensajeResponse';
 
 @Component({
@@ -23,6 +24,9 @@ export class RegistroComponent implements OnInit {
   textoBoton = "Agregar";
   usuario = new Usuario();
   insUpd = true;
+
+  /** En la demo los usuarios son fijos: solo se consultan. */
+  readonly demo = environment.DEMO;
 
   ngOnInit(): void {
     this.getUsuarios();
